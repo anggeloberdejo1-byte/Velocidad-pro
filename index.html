@@ -869,7 +869,8 @@
     <kbd>←</kbd><kbd>→</kbd> 5 s ·
     <kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="atajoVel">velocidad</span> ·
     <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
-    <kbd>L</kbd> loop
+    <kbd>L</kbd> loop ·
+    <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span>
   </p>
 
   <p class="credit">
@@ -1170,7 +1171,7 @@ const TEXTOS = {
     sonidoReset: 'Sonido original',
     exportarNota: 'Descarga el audio con la velocidad, el tono y el sonido que elegiste (WAV). Si el loop está activo, solo baja ese pedazo.',
     descargar: 'Descargar', preparando: 'Preparando…',
-    atajoPlay: 'tocar/pausar', atajoVel: 'velocidad', atajoAB: 'marcar',
+    atajoPlay: 'tocar/pausar', atajoVel: 'velocidad', atajoAB: 'marcar', atajoPartes: 'ir a 0 %…90 %',
     credito: 'Hecha por Anggelo Berdejo — El Ñañe', otras: 'Otras herramientas',
     cargando: 'Cargando canción…', errorCarga: 'No se pudo abrir ese archivo. Prueba con mp3, m4a o wav.',
     sinBpm: 'Sin BPM todavía: usa Tap mientras suena.',
@@ -1224,7 +1225,7 @@ const TEXTOS = {
     sonidoReset: 'Original sound',
     exportarNota: 'Download the audio with your speed, pitch and sound settings (WAV). If the loop is on, only that part is saved.',
     descargar: 'Download', preparando: 'Preparing…',
-    atajoPlay: 'play/pause', atajoVel: 'speed', atajoAB: 'set',
+    atajoPlay: 'play/pause', atajoVel: 'speed', atajoAB: 'set', atajoPartes: 'jump to 0 %…90 %',
     credito: 'Built by Anggelo Berdejo — El Ñañe', otras: 'More tools',
     cargando: 'Loading song…', errorCarga: 'Couldn’t open that file. Try mp3, m4a or wav.',
     sinBpm: 'No BPM yet: use Tap while it plays.',
@@ -1707,6 +1708,27 @@ const deX = (xCss) => {
 };
 const loopMarcado = () => cancion && (loop.on || loop.a > 0 || loop.b < cancion.len);
 
+/* Marcas del 0 al 9: la canción partida en 10 partes iguales (teclas 0-9) */
+function pintarMarcasDecimos(W, H, dpr) {
+  g2.save();
+  g2.font = `600 ${10 * dpr}px "IBM Plex Mono", monospace`;
+  g2.textBaseline = 'bottom';
+  const parte = Math.floor((pos / cancion.len) * 10);
+  for (let n = 0; n <= 9; n++) {
+    const x = Math.round(aX((cancion.len * n) / 10));
+    if (x < -20 * dpr || x > W) continue;
+    const activa = n === Math.min(9, parte);
+    g2.globalAlpha = activa ? 0.9 : 0.35;
+    g2.fillStyle = activa ? col.brass : col.dim;
+    if (n > 0) {
+      for (let y = 0; y < H; y += 6 * dpr) g2.fillRect(x, y, dpr, 3 * dpr);
+    }
+    g2.globalAlpha = activa ? 1 : 0.7;
+    g2.fillText(String(n), x + 3 * dpr, H - 2 * dpr);
+  }
+  g2.restore();
+}
+
 let ultimoTexto = '';
 function cuadro() {
   requestAnimationFrame(cuadro);
@@ -1753,6 +1775,8 @@ function cuadro() {
     }
     g2.globalAlpha = 1;
   }
+
+  pintarMarcasDecimos(W, H, dpr);
 
   g2.fillStyle = col.parchment;
   g2.fillRect(Math.round(xP) - dpr, 0, 2 * dpr, H);
@@ -2644,6 +2668,11 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'b' || k === 'B') marcar('b');
   else if (k === 'l' || k === 'L') alternarLoop();
   else if (k === 'Home') irA(loop.on ? loop.a : 0);
+  else if (/^[0-9]$/.test(k) && !e.shiftKey) {
+    // 0 = inicio; 1-9 = 10 %…90 % de la canción, en partes iguales (como en YOTENGO)
+    e.preventDefault();
+    irA(Math.round(cancion.len * (+k) / 10));
+  }
 });
 
 if ('mediaSession' in navigator) {
