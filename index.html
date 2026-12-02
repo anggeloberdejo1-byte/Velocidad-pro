@@ -557,6 +557,97 @@
   }
   .aviso.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+
+  /* ---- Partitura (PDF o foto) a la vista mientras practicas ---- */
+  .botones-cabeza { display: flex; gap: 8px; flex-shrink: 0; }
+  .engrane[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--ink); }
+  .partitura {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: var(--alto-part, 45vh);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-bottom: 1px solid var(--surface-2);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+  .part-barra {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--surface-2);
+    flex-wrap: nowrap;
+  }
+  @media (max-width: 520px) {
+    .part-barra { gap: 4px; padding: 6px 8px; }
+    .part-barra .chip { padding: 7px 7px; font-size: 12px; }
+    .part-nombre small { display: none; }
+  }
+  .part-nombre { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .part-nombre small { font-weight: 400; color: var(--parchment-dim); margin-left: 6px; }
+  .part-barra .chip { padding: 7px 10px; font-size: 13px; }
+  .part-hoja {
+    flex: 1;
+    overflow: auto;
+    background: var(--surface-2);
+    padding: 10px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .part-pagina { display: block; margin: 0 auto 10px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); max-width: none; }
+  .part-vacia {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    border: 2px dashed var(--parchment-dim);
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 14px;
+  }
+  .part-vacia:hover, .part-vacia.encima { border-color: var(--brass); }
+  .part-vacia .abrir-titulo { font-size: 24px; }
+  .part-vacia .fila-botones { display: flex; gap: 8px; margin-top: 6px; }
+  .part-asa {
+    height: 18px;
+    flex-shrink: 0;
+    cursor: ns-resize;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+  }
+  .part-asa::before { content: ""; width: 44px; height: 5px; border-radius: 3px; background: var(--parchment-dim); opacity: 0.6; }
+  .part-asa:hover::before, .part-asa:focus-visible::before { background: var(--brass); opacity: 1; }
+
+  /* En pantallas anchas: partitura a la izquierda, controles a la derecha */
+  @media (min-width: 1000px) {
+    body.con-partitura { padding-left: var(--ancho-part, 50vw); }
+    .partitura {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      height: auto;
+      width: var(--ancho-part, 50vw);
+      flex-direction: row;
+      flex-wrap: wrap;
+      border-bottom: 0;
+      border-right: 1px solid var(--surface-2);
+    }
+    .part-barra, .part-hoja { width: calc(100% - 18px); }
+    .part-barra { order: 1; }
+    .part-hoja { order: 2; height: calc(100% - 52px); }
+    .part-asa { order: 3; position: absolute; right: 0; top: 0; bottom: 0; width: 18px; height: auto; cursor: ew-resize; }
+    .part-asa::before { width: 5px; height: 44px; }
+  }
+
   @media (max-width: 520px) {
     .tool { padding: 20px 14px 32px; }
     h1 { font-size: 38px; }
@@ -579,6 +670,31 @@
 </head>
 <body>
 
+<aside class="partitura" id="partitura" hidden>
+  <div class="part-barra" id="partBarra" hidden>
+    <div class="part-nombre"><span id="partNombre"></span><small id="partPaginas"></small></div>
+    <button class="chip" id="partMenos" type="button" data-i18n-aria="alejarPart" aria-label="Más pequeña">−</button>
+    <button class="chip" id="partAncho" type="button" data-i18n="ajustarAncho">Ancho</button>
+    <button class="chip" id="partMas" type="button" data-i18n-aria="acercarPart" aria-label="Más grande">+</button>
+    <button class="chip" id="partCambiar" type="button" data-i18n="cambiar">Cambiar</button>
+    <button class="chip" id="partQuitar" type="button" data-i18n="quitar">Quitar</button>
+    <button class="chip" id="partOcultar" type="button" data-i18n-aria="ocultar" aria-label="Ocultar">✕</button>
+  </div>
+  <div class="part-hoja" id="partHoja">
+    <label class="part-vacia" id="partVacia">
+      <input type="file" id="partArchivo" accept="application/pdf,.pdf,image/*" hidden>
+      <span class="abrir-titulo" data-i18n="abrirPartitura">Abrir partitura</span>
+      <span class="abrir-sub" data-i18n="partituraSub">PDF o foto · arrástrala aquí o pégala (Cmd/Ctrl+V)</span>
+      <span class="fila-botones">
+        <button class="boton" id="partPegar" type="button" data-i18n="pegar">Pegar</button>
+        <button class="boton" id="partCerrarVacia" type="button" data-i18n="cerrar">Cerrar</button>
+      </span>
+    </label>
+    <div id="partPaginasCaja"></div>
+  </div>
+  <div class="part-asa" id="partAsa" role="separator" tabindex="0" data-i18n-aria="tamanoPart" aria-label="Cambiar tamaño de la partitura"></div>
+</aside>
+
 <main class="tool">
 
   <header>
@@ -588,9 +704,14 @@
         <h1>Velocidad Pro</h1>
         <p class="subtitle" data-i18n="subtitulo">Baja la velocidad sin cambiar el tono. Para sacar canciones y estudiarlas a tu ritmo.</p>
       </div>
+      <div class="botones-cabeza">
+      <button class="engrane" id="btnPartitura" type="button" aria-pressed="false" data-i18n-aria="partitura" aria-label="Partitura">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="10" cy="17" r="1.6"/><path d="M11.6 17v-6l3.4-1"/></svg>
+      </button>
       <button class="engrane" id="abrirAjustes" type="button" data-i18n-aria="ajustes" aria-label="Ajustes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
+      </div>
     </div>
   </header>
 
@@ -870,7 +991,8 @@
     <kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="atajoVel">velocidad</span> ·
     <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
     <kbd>L</kbd> loop ·
-    <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span>
+    <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span> ·
+    <kbd>P</kbd> <span data-i18n="atajoPartitura">partitura</span>
   </p>
 
   <p class="credit">
@@ -1190,6 +1312,11 @@ const TEXTOS = {
     afNotaCromatico: 'Detecta cualquier nota entre 40 y 2000 Hz: voz, guitarra, vientos, teclados…',
     escuchando: 'Escuchando…', suena: 'Suena', cuerda: 'Cuerda', subeT: 'sube', bajaT: 'baja', afinadoT: '¡Afinado!',
     micError: 'No se pudo usar el micrófono. Revisa los permisos del navegador.',
+    partitura: 'Partitura', abrirPartitura: 'Abrir partitura', partituraSub: 'PDF o foto · arrástrala aquí o pégala (Cmd/Ctrl+V)',
+    pegar: 'Pegar', quitar: 'Quitar', ocultar: 'Ocultar partitura', ajustarAncho: 'Ancho', acercarPart: 'Más grande', alejarPart: 'Más pequeña',
+    tamanoPart: 'Cambiar tamaño de la partitura', paginas: 'pág.', cargandoPartitura: 'Abriendo partitura…',
+    errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
+    atajoPartitura: 'partitura',
   },
   en: {
     eyebrow: 'Tools for musicians',
@@ -1244,6 +1371,11 @@ const TEXTOS = {
     afNotaCromatico: 'Detects any note from 40 to 2000 Hz: voice, guitar, horns, keys…',
     escuchando: 'Listening…', suena: 'Sounds', cuerda: 'String', subeT: 'tune up', bajaT: 'tune down', afinadoT: 'In tune!',
     micError: 'Couldn’t use the microphone. Check your browser permissions.',
+    partitura: 'Sheet music', abrirPartitura: 'Open sheet music', partituraSub: 'PDF or photo · drop it here or paste it (Cmd/Ctrl+V)',
+    pegar: 'Paste', quitar: 'Remove', ocultar: 'Hide sheet music', ajustarAncho: 'Fit', acercarPart: 'Larger', alejarPart: 'Smaller',
+    tamanoPart: 'Resize the sheet music', paginas: 'p.', cargandoPartitura: 'Opening sheet music…',
+    errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
+    atajoPartitura: 'sheet music',
   }
 };
 
@@ -2572,7 +2704,11 @@ $('cambiar').addEventListener('click', () => $('archivo').click());
 
 ['dragenter', 'dragover'].forEach((tipo) => document.addEventListener(tipo, (e) => { e.preventDefault(); $('zona').classList.add('encima'); }));
 ['dragleave', 'drop'].forEach((tipo) => document.addEventListener(tipo, (e) => { e.preventDefault(); $('zona').classList.remove('encima'); }));
-document.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) cargarArchivo(f); });
+document.addEventListener('drop', (e) => {
+  const f = e.dataTransfer && e.dataTransfer.files[0];
+  if (!f) return;
+  if (esPartitura(f)) cargarPartitura(f); else cargarArchivo(f);
+});
 
 $('play').addEventListener('click', alternar);
 $('inicio').addEventListener('click', () => irA(loop.on ? loop.a : 0));
@@ -2659,6 +2795,7 @@ document.addEventListener('keydown', (e) => {
   if (dialogo.open) return;
   const k = e.key;
   if (k === ' ') { e.preventDefault(); alternar(); }
+  else if ((k === 'p' || k === 'P') && !cancion) alternarPartitura();
   else if (!cancion) return;
   else if (k === 'ArrowLeft') { e.preventDefault(); irA(pos - cancion.sr * 5); }
   else if (k === 'ArrowRight') { e.preventDefault(); irA(pos + cancion.sr * 5); }
@@ -2667,6 +2804,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'a' || k === 'A') marcar('a');
   else if (k === 'b' || k === 'B') marcar('b');
   else if (k === 'l' || k === 'L') alternarLoop();
+  else if (k === 'p' || k === 'P') alternarPartitura();
   else if (k === 'Home') irA(loop.on ? loop.a : 0);
   else if (/^[0-9]$/.test(k) && !e.shiftKey) {
     // 0 = inicio; 1-9 = 10 %…90 % de la canción, en partes iguales (como en YOTENGO)
@@ -2683,6 +2821,303 @@ if ('mediaSession' in navigator) {
   h('seekbackward', () => cancion && irA(pos - cancion.sr * 5));
   h('seekforward', () => cancion && irA(pos + cancion.sr * 5));
   h('previoustrack', () => irA(loop.on ? loop.a : 0));
+}
+
+/* =====================================================================
+ * Partitura a la vista (PDF o foto)
+ *
+ * Abre, arrastra o pega la partitura y queda arriba (en el celular) o a la
+ * izquierda (en pantallas anchas) mientras usas el resto de la app. pdf.js se
+ * carga solo la primera vez que abres un PDF; el service worker lo guarda para
+ * usarlo sin internet. La última partitura se guarda en IndexedDB.
+ * ===================================================================== */
+const part = { archivo: null, tipo: null, doc: null, url: null, zoom: 1, visible: false, turno: 0, carga: 0, anchoPintado: 0, scrollPendiente: null };
+
+let pdfjsListo = null;
+function cargarScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error('No cargó ' + src));
+    document.head.appendChild(s);
+  });
+}
+function pdfjs() {
+  if (!pdfjsListo) pdfjsListo = cargarScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(() => {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    return window.pdfjsLib;
+  }).catch((e) => { pdfjsListo = null; throw e; });
+  return pdfjsListo;
+}
+
+function esPartitura(f) {
+  if (!f) return false;
+  const n = (f.name || '').toLowerCase();
+  return f.type === 'application/pdf' || n.endsWith('.pdf') || (f.type || '').startsWith('image/') || /\.(jpe?g|png|webp|heic|gif)$/.test(n);
+}
+
+async function guardarPartituraDB(archivo) {
+  try {
+    const db = await abrirDB();
+    const tx = db.transaction('archivos', 'readwrite').objectStore('archivos');
+    if (archivo) tx.put({ nombre: archivo.name, tipo: archivo.type, blob: archivo }, 'partitura');
+    else tx.delete('partitura');
+  } catch (e) {}
+}
+async function leerPartituraDB() {
+  try {
+    const db = await abrirDB();
+    return await new Promise((res) => {
+      const r = db.transaction('archivos').objectStore('archivos').get('partitura');
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+
+function mostrarPartitura(si) {
+  part.visible = si;
+  $('partitura').hidden = !si;
+  document.body.classList.toggle('con-partitura', si);
+  $('btnPartitura').setAttribute('aria-pressed', si ? 'true' : 'false');
+  guardarPref('partVisible', si);
+  if (si && part.archivo) pintarPartitura();
+}
+function alternarPartitura() { mostrarPartitura(!part.visible); }
+
+function actualizarPartituraUI() {
+  const hay = !!part.archivo;
+  $('partBarra').hidden = !hay;
+  $('partVacia').hidden = hay;
+  $('partPaginasCaja').hidden = !hay;
+  $('partNombre').textContent = hay ? part.archivo.name.replace(/\.[^.]+$/, '') : '';
+  $('partPaginas').textContent = part.doc ? part.doc.numPages + ' ' + t('paginas') : '';
+}
+
+async function cargarPartitura(archivo, esGuardada) {
+  if (!esPartitura(archivo)) { aviso(t('errorPartitura')); return; }
+  if (!esGuardada) { mostrarPartitura(true); aviso(t('cargandoPartitura')); }
+  const turno = ++part.carga;
+  try {
+    let doc = null, tipo = 'img';
+    const nombre = (archivo.name || '').toLowerCase();
+    if (archivo.type === 'application/pdf' || nombre.endsWith('.pdf')) {
+      const lib = await pdfjs();
+      doc = await lib.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) }).promise;
+      tipo = 'pdf';
+    }
+    if (turno !== part.carga) return;
+    if (part.doc) part.doc.destroy();
+    if (part.url) URL.revokeObjectURL(part.url);
+    part.doc = doc;
+    part.tipo = tipo;
+    part.url = tipo === 'img' ? URL.createObjectURL(archivo) : null;
+    part.archivo = archivo;
+    if (!esGuardada) {
+      part.zoom = 1;
+      guardarPref('partZoom', 1);
+      guardarPref('partScroll', 0);
+      part.scrollPendiente = 0;
+      guardarPartituraDB(archivo);
+    }
+    part.anchoPintado = 0;
+    actualizarPartituraUI();
+    pintarPartitura();
+  } catch (e) {
+    if (turno === part.carga) aviso(t('errorPartitura'));
+  }
+}
+
+function quitarPartitura() {
+  part.turno++;
+  part.carga++;
+  if (part.doc) part.doc.destroy();
+  if (part.url) URL.revokeObjectURL(part.url);
+  Object.assign(part, { archivo: null, tipo: null, doc: null, url: null, zoom: 1 });
+  $('partPaginasCaja').innerHTML = '';
+  guardarPartituraDB(null);
+  actualizarPartituraUI();
+}
+
+// Dibuja todas las páginas al ancho de la hoja × zoom, conservando dónde ibas leyendo.
+async function pintarPartitura() {
+  if (!part.archivo || !part.visible) return;
+  const hoja = $('partHoja');
+  const caja = $('partPaginasCaja');
+  const ancho = Math.max(120, Math.floor((hoja.clientWidth - 20) * part.zoom));
+  const fraccion = part.scrollPendiente != null ? part.scrollPendiente
+    : (hoja.scrollHeight > hoja.clientHeight ? hoja.scrollTop / (hoja.scrollHeight - hoja.clientHeight) : 0);
+  const fraccionX = hoja.scrollWidth > hoja.clientWidth ? hoja.scrollLeft / (hoja.scrollWidth - hoja.clientWidth) : 0.5;
+  part.scrollPendiente = null;
+  part.anchoPintado = hoja.clientWidth;
+  const turno = ++part.turno;
+
+  const volverAlLugar = () => {
+    hoja.scrollTop = fraccion * Math.max(0, hoja.scrollHeight - hoja.clientHeight);
+    hoja.scrollLeft = fraccionX * Math.max(0, hoja.scrollWidth - hoja.clientWidth);
+  };
+
+  if (part.tipo === 'img') {
+    let img = caja.querySelector('img');
+    if (!img || img.dataset.url !== part.url) {
+      caja.innerHTML = '';
+      img = document.createElement('img');
+      img.className = 'part-pagina';
+      img.alt = part.archivo.name;
+      img.dataset.url = part.url;
+      img.src = part.url;
+      img.onload = volverAlLugar;
+      caja.appendChild(img);
+    }
+    img.style.width = ancho + 'px';
+    volverAlLugar();
+    return;
+  }
+
+  // PDF: primero se reservan los lugares (para que el scroll no salte) y luego se pinta cada página.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const doc = part.doc;
+  const paginas = [];
+  for (let i = 1; i <= doc.numPages; i++) paginas.push(await doc.getPage(i));
+  if (turno !== part.turno) return;
+  const nuevos = paginas.map((pag) => {
+    const vp1 = pag.getViewport({ scale: 1 });
+    const alto = Math.round(ancho * vp1.height / vp1.width);
+    const c = document.createElement('canvas');
+    c.className = 'part-pagina';
+    c.style.width = ancho + 'px';
+    c.style.height = alto + 'px';
+    return c;
+  });
+  caja.replaceChildren(...nuevos);
+  volverAlLugar();
+  for (let i = 0; i < paginas.length; i++) {
+    if (turno !== part.turno) return;
+    const pag = paginas[i];
+    const vp1 = pag.getViewport({ scale: 1 });
+    let escala = (ancho * dpr) / vp1.width;
+    const area = vp1.width * vp1.height * escala * escala;
+    if (area > 16e6) escala *= Math.sqrt(16e6 / area); // que el iPhone no se quede sin memoria
+    const vp = pag.getViewport({ scale: escala });
+    const c = nuevos[i];
+    c.width = Math.floor(vp.width);
+    c.height = Math.floor(vp.height);
+    try { await pag.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; } catch (e) {}
+  }
+}
+
+function ponerZoomPartitura(z) {
+  part.zoom = Math.min(4, Math.max(0.4, Math.round(z * 100) / 100));
+  guardarPref('partZoom', part.zoom);
+  pintarPartitura();
+}
+
+// Pegar con el botón (Chrome/Edge permiten leer imágenes del portapapeles; Safari pide permiso).
+async function pegarPartituraBoton() {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.read) throw new Error('sin portapapeles');
+    const items = await navigator.clipboard.read();
+    for (const it of items) {
+      const tipo = it.types.find((x) => x === 'application/pdf' || x.startsWith('image/'));
+      if (tipo) {
+        const blob = await it.getType(tipo);
+        const ext = tipo === 'application/pdf' ? 'pdf' : tipo.split('/')[1];
+        cargarPartitura(new File([blob], (tipo === 'application/pdf' ? 'Partitura' : 'Partitura pegada') + '.' + ext, { type: tipo }));
+        return;
+      }
+    }
+    aviso(t('pegarNada'));
+  } catch (e) { aviso(t('pegarNada')); }
+}
+
+// Asa para agrandar o achicar: vertical en el celular, horizontal en pantallas anchas.
+const anchaMQ = window.matchMedia('(min-width: 1000px)');
+function ponerTamanoPartitura(fr) {
+  if (anchaMQ.matches) {
+    const f = Math.min(0.75, Math.max(0.25, fr));
+    document.documentElement.style.setProperty('--ancho-part', (f * 100).toFixed(1) + 'vw');
+    guardarPref('partAncho', f);
+  } else {
+    const f = Math.min(0.8, Math.max(0.2, fr));
+    document.documentElement.style.setProperty('--alto-part', (f * 100).toFixed(1) + 'vh');
+    guardarPref('partAlto', f);
+  }
+}
+function tamanoActualPartitura() {
+  const r = $('partitura').getBoundingClientRect();
+  return anchaMQ.matches ? r.width / innerWidth : r.height / innerHeight;
+}
+
+function iniciarPartitura() {
+  const ancho = leerPref('partAncho', 0.5), alto = leerPref('partAlto', 0.45);
+  document.documentElement.style.setProperty('--ancho-part', (ancho * 100).toFixed(1) + 'vw');
+  document.documentElement.style.setProperty('--alto-part', (alto * 100).toFixed(1) + 'vh');
+  part.zoom = leerPref('partZoom', 1);
+  part.scrollPendiente = leerPref('partScroll', 0);
+
+  $('btnPartitura').addEventListener('click', alternarPartitura);
+  $('partOcultar').addEventListener('click', () => mostrarPartitura(false));
+  $('partCerrarVacia').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); mostrarPartitura(false); });
+  $('partPegar').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pegarPartituraBoton(); });
+  $('partArchivo').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) cargarPartitura(f); });
+  $('partCambiar').addEventListener('click', () => $('partArchivo').click());
+  $('partQuitar').addEventListener('click', quitarPartitura);
+  $('partMas').addEventListener('click', () => ponerZoomPartitura(part.zoom * 1.25));
+  $('partMenos').addEventListener('click', () => ponerZoomPartitura(part.zoom / 1.25));
+  $('partAncho').addEventListener('click', () => ponerZoomPartitura(1));
+
+  let guardarScroll = null;
+  $('partHoja').addEventListener('scroll', () => {
+    clearTimeout(guardarScroll);
+    guardarScroll = setTimeout(() => {
+      const h = $('partHoja');
+      if (h.scrollHeight > h.clientHeight) guardarPref('partScroll', h.scrollTop / (h.scrollHeight - h.clientHeight));
+    }, 300);
+  }, { passive: true });
+
+  let repintar = null;
+  new ResizeObserver(() => {
+    if (!part.archivo || !part.visible || Math.abs($('partHoja').clientWidth - part.anchoPintado) < 2) return;
+    clearTimeout(repintar);
+    repintar = setTimeout(pintarPartitura, 150);
+  }).observe($('partHoja'));
+
+  const asa = $('partAsa');
+  asa.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    asa.setPointerCapture(e.pointerId);
+    const mover = (ev) => ponerTamanoPartitura(anchaMQ.matches ? ev.clientX / innerWidth : ev.clientY / innerHeight);
+    const soltar = () => { asa.removeEventListener('pointermove', mover); asa.removeEventListener('pointerup', soltar); asa.removeEventListener('pointercancel', soltar); };
+    asa.addEventListener('pointermove', mover);
+    asa.addEventListener('pointerup', soltar);
+    asa.addEventListener('pointercancel', soltar);
+  });
+  asa.addEventListener('keydown', (e) => {
+    const mas = anchaMQ.matches ? 'ArrowRight' : 'ArrowDown', menos = anchaMQ.matches ? 'ArrowLeft' : 'ArrowUp';
+    if (e.key === mas || e.key === menos) {
+      e.preventDefault(); e.stopPropagation();
+      ponerTamanoPartitura(tamanoActualPartitura() + (e.key === mas ? 0.05 : -0.05));
+    }
+  });
+
+  // Cmd/Ctrl+V en cualquier parte: PDF o imagen va a la partitura; audio, a la canción.
+  document.addEventListener('paste', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    const f = e.clipboardData && e.clipboardData.files && e.clipboardData.files[0];
+    if (!f) return;
+    e.preventDefault();
+    if (esPartitura(f)) cargarPartitura(f);
+    else cargarArchivo(f);
+  });
+
+  if (leerPref('partVisible', false)) mostrarPartitura(true);
+  actualizarPartituraUI();
+  leerPartituraDB().then((g) => {
+    if (g && g.blob && !part.archivo) {
+      const archivo = g.blob instanceof File ? g.blob : new File([g.blob], g.nombre || 'Partitura', { type: g.tipo || g.blob.type });
+      cargarPartitura(archivo, true);
+    }
+  });
 }
 
 /* =====================================================================
@@ -2718,6 +3153,7 @@ if ('mediaSession' in navigator) {
   const tab = document.querySelector('.tab[data-vista="' + pestana + '"]');
   if (tab) tab.click();
 
+  iniciarPartitura();
   leerUltima().then((u) => {
     if (u && u.blob && !cancion) {
       const archivo = u.blob instanceof File ? u.blob : new File([u.blob], u.nombre || 'Canción');
