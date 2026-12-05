@@ -691,6 +691,23 @@
   @media (max-width: 520px) { #btnEntro span, #btnRitmo span { display: none; } }
   @media (min-width: 900px) and (hover: hover) { .ritmo-actual { font-size: 16px; } }
 
+  /* ---- Velocidad pequeña arriba de la onda ---- */
+  .panel.vel-mini { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+  .vel-mini-control { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .vel-mini-control input[type="range"] { flex: 1; min-width: 0; }
+  .vel-mini .tempo-step { width: 34px; height: 34px; font-size: 18px; }
+  .vel-mini-valor {
+    background: transparent; border: 0; padding: 2px 4px; cursor: pointer; white-space: nowrap;
+    font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; color: var(--brass);
+  }
+  .vel-mini-valor .unit { font-size: 12px; color: var(--parchment-dim); margin-left: 2px; }
+  @media (max-width: 520px) {
+    .panel.vel-mini { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
+    .vel-mini .tempo-label { order: 1; }
+    .vel-mini-valor { order: 2; margin-left: auto; font-size: 19px; }
+    .vel-mini-control { order: 3; flex-basis: 100%; }
+  }
+
   /* ---- Clave 2-3 / 3-2 ---- */
   .clave-fila { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -4px 0 10px; }
   .clave-titulo { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--parchment-dim); }
@@ -929,6 +946,17 @@
       </div>
       <button class="boton" id="cambiar" type="button" data-i18n="cambiar">Cambiar</button>
     </div>
+  </section>
+
+  <!-- Velocidad siempre a la vista, arriba de la onda -->
+  <section class="panel vel-mini" aria-label="Velocidad">
+    <span class="tempo-label" data-i18n="velocidad">Velocidad</span>
+    <div class="vel-mini-control">
+      <button class="tempo-step" id="velMenos" type="button" data-tip="tipMenos" aria-label="−1%">−</button>
+      <input type="range" id="velMini" min="25" max="200" step="1" value="100" data-i18n-aria="velocidad" aria-label="Velocidad">
+      <button class="tempo-step" id="velMas" type="button" data-tip="tipMas" aria-label="+1%">+</button>
+    </div>
+    <button class="vel-mini-valor" id="velMiniValor" type="button" data-tip="tipVel100"><span id="velMiniPct">100</span><span class="unit">%</span> <span class="unit" id="velMiniBpm"></span></button>
   </section>
 
   <section class="panel">
@@ -1570,6 +1598,7 @@ const TEXTOS = {
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
+    tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
     ritmoBtn: 'Ritmo', ritmosT: 'Ritmos marcados', ritmoNombreT: '¿Qué ritmo es?', ritmoPh: 'Ej. Mambo, Moña, Guaguancó', sinNombre: 'Sin nombre',
     ritmoInicio: 'Empieza el ritmo. Toca «Ritmo» (o R) otra vez donde termina.', ritmoGuardado: 'Ritmo guardado: {n}', ritmoBorrado: 'Ritmo borrado',
     ritmoCancelado: 'Ritmo cancelado', sinRitmosBorrar: 'No hay ritmos para borrar', ritmoSinNombre: 'Ritmo', finRitmo: 'Fin del ritmo',
@@ -1673,6 +1702,7 @@ const TEXTOS = {
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
+    tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
     ritmoBtn: 'Rhythm', ritmosT: 'Marked rhythms', ritmoNombreT: 'Which rhythm is it?', ritmoPh: 'E.g. Mambo, Moña, Guaguancó', sinNombre: 'No name',
     ritmoInicio: 'Rhythm started. Tap “Rhythm” (or R) again where it ends.', ritmoGuardado: 'Rhythm saved: {n}', ritmoBorrado: 'Rhythm deleted',
     ritmoCancelado: 'Rhythm canceled', sinRitmosBorrar: 'No rhythms to delete', ritmoSinNombre: 'Rhythm', finRitmo: 'End rhythm',
@@ -2706,6 +2736,10 @@ function actualizarTempoUI() {
   $('tempoValor').textContent = pct;
   if (document.activeElement !== $('tempo')) $('tempo').value = pct;
   $('tempoBpm').textContent = bpm ? '· ' + (Math.round(bpm * tempo * 10) / 10) + ' BPM' : '';
+  // la de arriba de la onda
+  $('velMiniPct').textContent = pct;
+  if (document.activeElement !== $('velMini')) $('velMini').value = pct;
+  $('velMiniBpm').textContent = $('tempoBpm').textContent;
   document.querySelectorAll('#presets .chip').forEach((b) => b.classList.toggle('active', +b.dataset.v === pct));
 }
 function actualizarTonoUI() {
@@ -3310,6 +3344,10 @@ presets.forEach((p) => {
 $('tempo').addEventListener('input', (e) => ponerTempo(e.target.value / 100));
 $('tempoMenos').addEventListener('click', () => ponerTempo(tempo - 0.01));
 $('tempoMas').addEventListener('click', () => ponerTempo(tempo + 0.01));
+$('velMini').addEventListener('input', (e) => ponerTempo(e.target.value / 100));
+$('velMenos').addEventListener('click', () => ponerTempo(tempo - 0.01));
+$('velMas').addEventListener('click', () => ponerTempo(tempo + 0.01));
+$('velMiniValor').addEventListener('click', () => ponerTempo(1));
 $('irBpm').addEventListener('click', () => {
   const meta = parseFloat($('bpmMeta').value);
   if (!bpm) { aviso(t('sinBpm')); return; }
