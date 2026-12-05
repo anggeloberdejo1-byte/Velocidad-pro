@@ -30,6 +30,7 @@
     --rust: #93583a;
     --focus: #c99a2e;
     --clave: #e39a12; /* dorado de la clave 2-3 / 3-2: igual en todas las paletas */
+    --entro: #b44fd6; /* morado de la E (donde entras a tocar) */
     --corte: #2fa8e0; /* celeste de los cortes: igual en todas las paletas, para que no se confunda con el loop */
   }
 
@@ -654,6 +655,13 @@
 
 
 
+
+  /* ---- E: donde entras a tocar ---- */
+  .entro-grupo { display: flex; gap: 6px; margin-right: auto; }
+  #btnEntro, #entroQuitar { color: var(--entro); border-color: var(--entro); }
+  #btnEntro.puesto { background: var(--entro); color: #fff; }
+  .corte-aviso.entro { background: var(--entro); }
+
   /* ---- Clave 2-3 / 3-2 ---- */
   .clave-fila { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -4px 0 10px; }
   .clave-titulo { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--parchment-dim); }
@@ -896,6 +904,10 @@
 
   <section class="panel">
     <div class="clave-fila">
+      <div class="entro-grupo">
+        <button class="chip" type="button" id="btnEntro" data-tip="tipEntro"><b>E</b> <span data-i18n="entroBtn">Entro</span></button>
+        <button class="chip" type="button" id="entroQuitar" data-tip="tipEntroQuitar" data-i18n-aria="entroQuitar" aria-label="Quitar la E" hidden>✕</button>
+      </div>
       <span class="clave-titulo" data-i18n="clave">Clave</span>
       <div class="clave-botones" id="claveBotones">
         <button type="button" data-clave="2-3" aria-pressed="false" data-tip="tipClave">2-3</button>
@@ -1178,6 +1190,7 @@
     <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
     <kbd>L</kbd> <span data-i18n="atajoLoop">poner/quitar loop</span> ·
     <kbd>Z</kbd> <span data-i18n="acercar">Acercar</span> · <kbd>−</kbd><kbd>+</kbd> zoom ·
+    <kbd>E</kbd> <span data-i18n="atajoEntro">donde entro</span> ·
     <kbd>C</kbd> <span data-i18n="atajoCorte">corte</span> · <kbd>Shift</kbd>+<kbd>C</kbd> <span data-i18n="atajoBorrarCorte">borrar corte</span> ·
     <kbd>T</kbd> Tap ·
     <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span> ·
@@ -1508,6 +1521,11 @@ const TEXTOS = {
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
+    entroBtn: 'Entro', entroQuitar: 'Quitar la E',
+    tipEntro: 'Marca donde entras tú a tocar (cuando el tema arranca con otro instrumento) · tecla [E]   ·   [Shift]+[E] la quita',
+    tipEntroQuitar: 'Quitar la E · [Shift]+[E]',
+    entroPuesto: 'E: aquí entras tú', entroQuitado: 'E quitada', entrasEn: 'ENTRAS EN {n}', entra: '¡ENTRA!',
+    atajoEntro: 'donde entro',
     clave: 'Clave', claveQuitar: 'Quitar este cambio de clave',
     tipClave: 'La clave del tema. Si cambia a mitad del tema, ve a ese punto y toca la otra: queda marcado ahí',
     tipClaveQuitar: 'Quitar el cambio de clave donde estás',
@@ -1600,6 +1618,11 @@ const TEXTOS = {
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
+    entroBtn: 'I’m in', entroQuitar: 'Remove the E',
+    tipEntro: 'Mark where you come in (when the song starts with another instrument) · [E] key   ·   [Shift]+[E] removes it',
+    tipEntroQuitar: 'Remove the E · [Shift]+[E]',
+    entroPuesto: 'E: you come in here', entroQuitado: 'E removed', entrasEn: 'YOU’RE IN IN {n}', entra: 'GO!',
+    atajoEntro: 'where I come in',
     clave: 'Clave', claveQuitar: 'Remove this clave change',
     tipClave: 'The song’s clave. If it switches mid-song, go to that spot and tap the other one: it gets marked there',
     tipClaveQuitar: 'Remove the clave change you’re in',
@@ -1693,6 +1716,7 @@ function pulsosCuenta(conEntrada) {
 let secciones = [];
 let cortes = [];          // [{ a, b }] en muestras, guardados por canción
 let corteAbierto = null;
+let entro = null;         // muestra donde entras tú a tocar (la E)
 let claves = [];          // [{ s, v }]: desde la muestra s el tema va en clave v ('2-3' o '3-2')  // dónde empezó el corte que estás marcando
 const BANDAS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const PRESETS_EQ = {
@@ -1927,6 +1951,8 @@ async function cargarArchivo(archivo, esUltima) {
     secciones = (guardado && guardado.secciones) || [];
     cortes = (guardado && guardado.cortes) || [];
     claves = (guardado && guardado.claves) || [];
+    entro = guardado && guardado.entro != null ? guardado.entro : null;
+    pintarEntroBoton();
     corteAbierto = null;
     tempo = guardado && guardado.tempo ? guardado.tempo : 1;
     semis = (guardado && guardado.semis) || 0;
@@ -1978,7 +2004,7 @@ function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => {
-    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves });
+    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro });
   }, 300);
 }
 
@@ -2102,7 +2128,7 @@ let col = {};
 function leerColores() {
   const css = getComputedStyle(document.documentElement);
   const v = (n) => css.getPropertyValue('--' + n).trim();
-  col = { clave: v('clave') || '#e39a12', dim: v('parchment-dim'), brass: v('brass'), ember: v('ember'), surface: v('surface'), parchment: v('parchment'), corte: v('corte') || '#2fa8e0' };
+  col = { entro: v('entro') || '#b44fd6', clave: v('clave') || '#e39a12', dim: v('parchment-dim'), brass: v('brass'), ember: v('ember'), surface: v('surface'), parchment: v('parchment'), corte: v('corte') || '#2fa8e0' };
   baseSucia = true;
   if (typeof dibujarCurva === 'function') dibujarCurva();
 }
@@ -2226,6 +2252,7 @@ function cuadro() {
   pintarMarcasDecimos(W, H, dpr);
   pintarCortesBordes(W, H, dpr);
   pintarClaves(W, H, dpr);
+  pintarEntro(W, H, dpr);
   avisarCorte();
 
   g2.fillStyle = col.parchment;
@@ -3278,6 +3305,8 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'z' || k === 'Z') alternarZoom();
   else if (k === '+' || k === '=') cambiarZoom(1);
   else if (k === '-' || k === '_') cambiarZoom(-1);
+  else if (k === 'E' && e.shiftKey) quitarEntro();
+  else if (k === 'e' || k === 'E') ponerEntro();
   else if (k === 'C' && e.shiftKey) borrarCorte();
   else if (k === 'c' || k === 'C') marcarCorte();
   else if (k === 't' || k === 'T') tap();
@@ -3863,8 +3892,15 @@ function pintarCortesBordes(W, H, dpr) {
 }
 let textoCorte = '';
 function avisarCorte() {
-  let texto = '', dentro = false;
-  if (sonando && cortes.length) {
+  let texto = '', dentro = false, deEntro = false;
+  // La E: «ENTRAS EN 4…1» un compás antes y «¡ENTRA!» durante el primer pulso
+  if (sonando && entro != null) {
+    const d = (entro - pos) / cancion.sr;
+    const pulso = bpm ? 60 / bpm : 0.5;
+    if (d > 0 && d <= unCompas()) { texto = t('entrasEn').replace('{n}', bpm ? Math.ceil(d * bpm / 60 - 0.02) : Math.ceil(d) + ' s'); deEntro = true; }
+    else if (d <= 0 && d > -pulso * 2) { texto = t('entra'); dentro = true; deEntro = true; }
+  }
+  if (!texto && sonando && cortes.length) {
     const c = cortes.find((c) => pos >= c.a && pos <= c.b);
     if (c) { texto = t('enCorte'); dentro = true; }
     else {
@@ -3881,8 +3917,50 @@ function avisarCorte() {
   el.hidden = !texto;
   el.textContent = texto;
   el.classList.toggle('dentro', dentro);
+  el.classList.toggle('entro', deEntro);
 }
 $('btnCorte').addEventListener('click', marcarCorte);
+
+/* =====================================================================
+ * E: donde entras tú a tocar (el tema arranca con piano, trombón…).
+ * Una por canción. Tecla E (o el botón) la pone donde va sonando;
+ * Shift+E (o la ✕) la quita. Avisa «ENTRAS EN 4…1» antes de llegar.
+ * ===================================================================== */
+function ponerEntro() {
+  if (!cancion) return;
+  entro = pos;
+  guardarCancion();
+  pintarEntroBoton();
+  aviso(t('entroPuesto'));
+}
+function quitarEntro() {
+  if (entro == null) return;
+  entro = null;
+  guardarCancion();
+  pintarEntroBoton();
+  aviso(t('entroQuitado'));
+}
+function pintarEntroBoton() {
+  $('btnEntro').classList.toggle('puesto', entro != null);
+  $('entroQuitar').hidden = entro == null;
+}
+function pintarEntro(W, H, dpr) {
+  if (entro == null) return;
+  const x = Math.round(aX(entro));
+  if (x < -20 * dpr || x > W) return;
+  g2.fillStyle = col.entro;
+  g2.fillRect(x - dpr, 0, 2.5 * dpr, H);
+  const tw = 15 * dpr, th = 16 * dpr, y = 36 * dpr;
+  const lx = Math.max(0, Math.min(W - tw, x));
+  g2.fillRect(lx, y, tw, th);
+  g2.fillStyle = '#fff';
+  g2.font = `700 ${11 * dpr}px "IBM Plex Mono", monospace`;
+  g2.textBaseline = 'top';
+  g2.fillText('E', lx + 4 * dpr, y + 2.5 * dpr);
+}
+$('btnEntro').addEventListener('click', ponerEntro);
+$('entroQuitar').addEventListener('click', quitarEntro);
+
 
 /* =====================================================================
  * Clave 2-3 / 3-2: para ver de un vistazo en qué clave va el tema.
