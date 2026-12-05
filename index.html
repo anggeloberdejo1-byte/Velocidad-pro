@@ -676,6 +676,29 @@
   .secciones li.corte-li .s-nombre { color: var(--corte); }
   @media (min-width: 900px) and (hover: hover) { .corte-aviso { font-size: 16px; } .corte-aviso.dentro { font-size: 19px; } }
 
+
+  /* ---- Barra para mover la onda acercada ---- */
+  .mapa {
+    position: relative;
+    height: 20px;
+    margin-top: 6px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    cursor: grab;
+    touch-action: none;
+    overflow: hidden;
+  }
+  .mapa:active { cursor: grabbing; }
+  .mapa-ventana {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--brass) 35%, transparent);
+    border: 2px solid var(--brass);
+  }
+  .mapa-pos { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--parchment); }
+  .mapa-corte { position: absolute; top: 0; bottom: 0; background: var(--corte); opacity: 0.6; }
+
   /* ---- Entrada de la canción (cuenta con anacrusa) ---- */
   .entrada {
     margin: 4px 0 10px;
@@ -854,6 +877,10 @@
       <div class="onda-vacia" id="ondaVacia" data-i18n="ondaVacia">Abre una canción para empezar</div>
       <div class="corte-aviso" id="corteAviso" hidden></div>
     </div>
+    <div class="mapa" id="mapa" hidden data-tip="tipMapa">
+      <div class="mapa-ventana" id="mapaVentana"></div>
+      <div class="mapa-pos" id="mapaPos"></div>
+    </div>
     <div class="tiempos">
       <span class="mono" id="tActual">0:00.0</span>
       <span class="tiempos-medio">
@@ -975,6 +1002,13 @@
           <button type="button" data-compas="2" aria-pressed="false">2</button>
           <button type="button" data-compas="3" aria-pressed="false">3</button>
           <button type="button" data-compas="4" aria-pressed="true">4</button>
+        </div>
+      </div>
+      <div class="fila" id="estiloFila">
+        <span class="tempo-label" data-i18n="estiloCuenta">Cómo cuenta</span>
+        <div class="seg" id="estiloCuenta">
+          <button type="button" data-estilo="normal" aria-pressed="true">1 2 3 4</button>
+          <button type="button" data-estilo="salsa" aria-pressed="false" data-tip="tipSalsa">1 — 2 — · 1 2 3 4</button>
         </div>
       </div>
       <div class="fila">
@@ -1437,12 +1471,14 @@ const TEXTOS = {
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
+    estiloCuenta: 'Cómo cuenta', tipSalsa: 'Como en la salsa: un compás lento (1 — 2 —) y luego el compás completo (1 2 3 4)',
+    tipMapa: 'Arrastra para mover la onda acercada (también con la rueda del mouse o deslizando el dedo sobre la onda)',
     corteBtn: 'Corte', cerrarCorte: 'Fin del corte', cortes: 'Cortes marcados',
     sinCortes: 'Todavía no hay cortes. Toca «Corte» (o la tecla C) donde empieza y otra vez donde termina.',
     corteInicio: 'Empieza el corte. Toca «Corte» (o C) otra vez donde termina.', corteGuardado: 'Corte guardado',
     corteBorrado: 'Corte borrado', corteCancelado: 'Corte cancelado', sinCortesBorrar: 'No hay cortes para borrar',
     vieneCorte: 'CORTE EN {n}', enCorte: 'CORTE', corteN: 'Corte {n}', atajoCorte: 'corte', atajoBorrarCorte: 'borrar corte',
-    tipCorte: 'Marca un corte: toca donde empieza y otra vez donde termina · tecla [C]   ·   [Shift]+[C] borra el corte donde estás',
+    tipCorte: 'Marca un corte: toca donde empieza y otra vez donde termina · tecla [C]   ·   [Shift]+[C] borra el corte donde estás   ·   [Shift]+arrastrar en la onda mueve la C',
     entradaT: 'La canción entra en el tiempo', compasT: 'Tiempos por compás', primerTiempo: 'Arranca en',
     probarCuenta: 'Probar desde el principio', entraEn: 'entra en el {n}',
     entradaNota: 'Solo cuando tocas desde el principio. Si empiezas en otro punto o en el loop, cuenta un compás normal. «Arranca en» es el momento exacto de ese tiempo: muévelo con − / + (20 ms) o con «Aquí» mientras suena.',
@@ -1520,12 +1556,14 @@ const TEXTOS = {
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
+    estiloCuenta: 'Count style', tipSalsa: 'Salsa style: one slow bar (1 — 2 —), then the full bar (1 2 3 4)',
+    tipMapa: 'Drag to move the zoomed wave (also with the mouse wheel, or by swiping on the wave)',
     corteBtn: 'Break', cerrarCorte: 'End break', cortes: 'Marked breaks',
     sinCortes: 'No breaks yet. Tap “Break” (or the C key) where it starts and again where it ends.',
     corteInicio: 'Break started. Tap “Break” (or C) again where it ends.', corteGuardado: 'Break saved',
     corteBorrado: 'Break deleted', corteCancelado: 'Break canceled', sinCortesBorrar: 'No breaks to delete',
     vieneCorte: 'BREAK IN {n}', enCorte: 'BREAK', corteN: 'Break {n}', atajoCorte: 'break', atajoBorrarCorte: 'delete break',
-    tipCorte: 'Mark a break: tap where it starts and again where it ends · [C] key   ·   [Shift]+[C] deletes the break you’re on',
+    tipCorte: 'Mark a break: tap where it starts and again where it ends · [C] key   ·   [Shift]+[C] deletes the break you’re on   ·   [Shift]+drag on the wave moves the C',
     entradaT: 'The song comes in on beat', compasT: 'Beats per bar', primerTiempo: 'Starts at',
     probarCuenta: 'Try it from the start', entraEn: 'comes in on {n}',
     entradaNota: 'Only when you play from the start. From anywhere else (or in the loop) it counts one plain bar. “Starts at” is the exact moment of that beat: move it with − / + (20 ms) or with “Here” while it plays.',
@@ -1577,6 +1615,29 @@ const loop = { on: false, a: 0, b: 0 };
 let cuentaOn = false, respiroOn = false;
 const entradaNueva = () => ({ tiempo: 1, inicio: null, compas: 4, auto: true });
 let entrada = entradaNueva();
+let estiloCuenta = 'normal'; // 'normal' = 1 2 3 4 · 'salsa' = 1 — 2 — · 1 2 3 4
+
+// Los clicks de la cuenta, en pulsos desde el primero. La canción entra en «total».
+function pulsosCuenta(conEntrada) {
+  const c = entrada.compas;
+  const golpes = [];
+  let compases = 1;
+  if (estiloCuenta === 'salsa' && c === 4) {
+    // compás lento: 1 (en el 1) y 2 (en el 3) · luego 1 2 3 4
+    golpes.push({ b: 0, n: 1, acento: true }, { b: 2, n: 2, acento: false, largo: true });
+    for (let i = 0; i < 4; i++) golpes.push({ b: 4 + i, n: i + 1, acento: i === 0 });
+    golpes[0].largo = true;
+    compases = 2;
+  } else {
+    for (let i = 0; i < c; i++) golpes.push({ b: i, n: i + 1, acento: i === 0 });
+  }
+  let total = compases * c;
+  if (conEntrada) {
+    for (let i = 0; i < entrada.tiempo - 1; i++) golpes.push({ b: total + i, n: i + 1, acento: i === 0 });
+    total += entrada.tiempo - 1;
+  }
+  return { golpes, total };
+}
 let secciones = [];
 let cortes = [];          // [{ a, b }] en muestras, guardados por canción
 let corteAbierto = null;  // dónde empezó el corte que estás marcando
@@ -1736,15 +1797,15 @@ async function tocar() {
       // (entra en el 3 → 1 2 3 4 · 1 2 → canción). Un pedacito antes del tiempo
       // se deja sonar, por si la primera nota cae en el "y".
       const desdeInicio = entrada.inicio != null && pos <= Math.round((entrada.inicio + 0.05) * cancion.sr);
-      const n = desdeInicio ? c + entrada.tiempo - 1 : c;
+      const { golpes, total } = pulsosCuenta(desdeInicio);
       let antes = 0;
       if (desdeInicio) {
         antes = Math.min(entrada.inicio, 0.5 * 60 / bpm);
         irA(Math.round((entrada.inicio - antes) * cancion.sr));
       }
       const t0 = actx.currentTime + 0.08;
-      for (let i = 0; i < n; i++) click(t0 + i * beat, i % c === 0);
-      at = t0 + n * beat - antes / tempo;
+      for (const g of golpes) click(t0 + g.b * beat, g.acento);
+      at = t0 + total * beat - antes / tempo;
     } else {
       aviso(t('cuentaSinBpm'));
     }
@@ -1972,6 +2033,7 @@ const lienzo = $('onda');
 const g2 = lienzo.getContext('2d');
 const vista = { i: 0, f: 1 };
 let zoomOn = false;
+let vistaLibreHasta = 0; // mientras mueves la onda a mano, no te la regresa a donde va sonando
 let baseSucia = true;
 let baseApagada = document.createElement('canvas');
 let baseViva = document.createElement('canvas');
@@ -2110,53 +2172,197 @@ function cuadro() {
 
   const texto = fmt(pos / cancion.sr);
   if (texto !== ultimoTexto) { $('tActual').textContent = texto; ultimoTexto = texto; }
-  if (zoomOn && !loop.on && !arrastre && (pos > vista.i + (vista.f - vista.i) * 0.85 || pos < vista.i)) centrarZoom();
+  if (zoomOn && !loop.on && !arrastre && performance.now() > vistaLibreHasta && (pos > vista.i + (vista.f - vista.i) * 0.85 || pos < vista.i)) centrarZoom();
+  pintarMapa();
 }
 requestAnimationFrame(cuadro);
 
+/* Puntero sobre la onda:
+ * - clic: ir ahí · arrastrar: marcar loop · arrastrar A o B: moverlos
+ * - Shift + arrastrar: mover la C del corte (borde), el corte entero (adentro) o marcar uno nuevo
+ * - acercado: rueda del mouse o deslizar el dedo mueve la onda; con el dedo,
+ *   dejarlo apretado un momento y luego arrastrar marca el loop */
+function moverVista(muestras) {
+  if (!cancion || !zoomOn || !isFinite(muestras)) return;
+  const ancho = vista.f - vista.i;
+  const i = Math.max(0, Math.min(cancion.len - ancho, vista.i + muestras));
+  vista.i = i;
+  vista.f = i + ancho;
+  baseSucia = true;
+  vistaLibreHasta = performance.now() + 8000;
+}
+function bordeCorte(x, dpr, tol) {
+  let mejor = null;
+  cortes.forEach((c, i) => {
+    for (const lado of ['a', 'b']) {
+      const d = Math.abs(x - aX(c[lado]) / dpr);
+      if (d < tol && (!mejor || d < mejor.d)) mejor = { i, lado, d };
+    }
+  });
+  return mejor;
+}
 lienzo.addEventListener('pointerdown', (e) => {
   if (!cancion) return;
   const r = lienzo.getBoundingClientRect();
   const x = e.clientX - r.left;
   const dpr = lienzo.width / r.width;
-  let modo = 'nuevo';
-  if (loopMarcado()) {
+  const s0 = deX(x);
+  let modo = 'nuevo', extra = null;
+  if (e.shiftKey) {
+    const b = bordeCorte(x, dpr, 12);
+    const dentro = cortes.findIndex((c) => s0 >= c.a && s0 <= c.b);
+    if (b) { modo = 'corteBorde'; extra = b; }
+    else if (dentro >= 0) { modo = 'corteMover'; extra = { i: dentro, a: cortes[dentro].a, b: cortes[dentro].b }; }
+    else modo = 'corteNuevo';
+  } else if (loopMarcado()) {
     const dA = Math.abs(x - aX(loop.a) / dpr), dB = Math.abs(x - aX(loop.b) / dpr);
     if (Math.min(dA, dB) < 16) modo = dA <= dB ? 'a' : 'b';
   }
-  arrastre = { modo, x0: x, s0: deX(x), id: e.pointerId };
+  // Con el dedo y acercado: deslizar mueve la onda; apretar un momento y arrastrar marca loop
+  if (modo === 'nuevo' && e.pointerType === 'touch' && zoomOn) {
+    modo = 'espera';
+    extra = setTimeout(() => {
+      if (arrastre && arrastre.modo === 'espera') {
+        arrastre.modo = 'nuevo';
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {}
+      }
+    }, 350);
+  }
+  arrastre = { modo, x0: x, xUlt: x, s0, id: e.pointerId, extra };
   lienzo.setPointerCapture(e.pointerId);
 });
 lienzo.addEventListener('pointermove', (e) => {
-  if (!arrastre || e.pointerId !== arrastre.id) return;
   const r = lienzo.getBoundingClientRect();
   const x = e.clientX - r.left;
-  const s = deX(x);
-  if (arrastre.modo === 'nuevo' && Math.abs(x - arrastre.x0) > 8) arrastre.modo = 'sel';
-  if (arrastre.modo === 'sel') {
-    loop.a = Math.min(arrastre.s0, s);
-    loop.b = Math.max(arrastre.s0, s);
-  } else if (arrastre.modo === 'a') {
-    loop.a = Math.min(s, loop.b - 1);
-  } else if (arrastre.modo === 'b') {
-    loop.b = Math.max(s, loop.a + 1);
-  }
-  if (arrastre.modo !== 'nuevo') actualizarLoopUI();
-});
-function soltarArrastre(e) {
-  if (!arrastre || e.pointerId !== arrastre.id) return;
-  const modo = arrastre.modo;
-  const s = deX(e.clientX - lienzo.getBoundingClientRect().left);
-  arrastre = null;
-  if (modo === 'nuevo') {
-    irA(s);
+  const dpr = lienzo.width / r.width;
+  if (!arrastre || e.pointerId !== arrastre.id) {
+    // cursor de "mover" cuando estás encima de algo que se puede correr
+    if (!cancion || e.pointerType !== 'mouse') return;
+    let mover = e.shiftKey && bordeCorte(x, dpr, 12);
+    if (!mover && !e.shiftKey && loopMarcado()) mover = Math.min(Math.abs(x - aX(loop.a) / dpr), Math.abs(x - aX(loop.b) / dpr)) < 16;
+    lienzo.style.cursor = mover ? 'ew-resize' : '';
     return;
   }
+  const s = deX(x);
+  const a = arrastre;
+  if (a.modo === 'espera') {
+    if (Math.abs(x - a.x0) > 8) { clearTimeout(a.extra); a.modo = 'pan'; }
+    else return;
+  }
+  if (a.modo === 'pan') {
+    moverVista(-(x - a.xUlt) * (vista.f - vista.i) / r.width);
+    a.xUlt = x;
+    return;
+  }
+  if (a.modo === 'nuevo' && Math.abs(x - a.x0) > 8) a.modo = 'sel';
+  if (a.modo === 'corteNuevo' && Math.abs(x - a.x0) > 8) {
+    cortes.push({ a: a.s0, b: s });
+    a.modo = 'corteBorde';
+    a.extra = { i: cortes.length - 1, lado: 'b' };
+  }
+  if (a.modo === 'sel') {
+    loop.a = Math.min(a.s0, s);
+    loop.b = Math.max(a.s0, s);
+  } else if (a.modo === 'a') {
+    loop.a = Math.min(s, loop.b - 1);
+  } else if (a.modo === 'b') {
+    loop.b = Math.max(s, loop.a + 1);
+  } else if (a.modo === 'corteBorde') {
+    cortes[a.extra.i][a.extra.lado] = Math.max(0, Math.min(cancion.len, s));
+  } else if (a.modo === 'corteMover') {
+    const largo = a.extra.b - a.extra.a;
+    const na = Math.max(0, Math.min(cancion.len - largo, a.extra.a + (s - a.s0)));
+    cortes[a.extra.i].a = na;
+    cortes[a.extra.i].b = na + largo;
+  }
+  if (a.modo === 'sel' || a.modo === 'a' || a.modo === 'b') actualizarLoopUI();
+});
+function terminarCortes() {
+  for (const c of cortes) {
+    if (c.a > c.b) [c.a, c.b] = [c.b, c.a];
+    if (c.b - c.a < cancion.sr * 0.25) c.b = Math.min(cancion.len, c.a + Math.round(cancion.sr * 0.25));
+  }
+  cortes.sort((p, q) => p.a - q.a);
+  guardarCancion();
+  pintarCortes();
+}
+function soltarArrastre(e) {
+  if (!arrastre || e.pointerId !== arrastre.id) return;
+  const { modo, extra } = arrastre;
+  const s = deX(e.clientX - lienzo.getBoundingClientRect().left);
+  arrastre = null;
+  if (modo === 'espera') clearTimeout(extra);
+  if (modo === 'pan') return;
+  if (modo === 'nuevo' || modo === 'espera' || modo === 'corteNuevo') {
+    irA(s);
+    vistaLibreHasta = 0;
+    return;
+  }
+  if (modo === 'corteBorde' || modo === 'corteMover') { terminarCortes(); return; }
   if (modo === 'sel') loop.on = true;
   terminarLoop();
 }
 lienzo.addEventListener('pointerup', soltarArrastre);
-lienzo.addEventListener('pointercancel', (e) => { if (arrastre && arrastre.modo !== 'nuevo') terminarLoop(); arrastre = null; });
+lienzo.addEventListener('pointercancel', (e) => {
+  if (arrastre && arrastre.modo === 'espera') clearTimeout(arrastre.extra);
+  if (arrastre && (arrastre.modo === 'corteBorde' || arrastre.modo === 'corteMover')) terminarCortes();
+  else if (arrastre && ['sel', 'a', 'b'].includes(arrastre.modo)) terminarLoop();
+  arrastre = null;
+});
+// Rueda del mouse / dos dedos en el trackpad: mueve la onda acercada
+lienzo.addEventListener('wheel', (e) => {
+  if (!cancion || !zoomOn) return;
+  e.preventDefault();
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  const px = e.deltaMode === 1 ? d * 16 : d;
+  moverVista(px * (vista.f - vista.i) / lienzo.getBoundingClientRect().width);
+}, { passive: false });
+
+// Barra de abajo (mapa de toda la canción): arrastra la ventana para mover la onda
+let mapaArrastre = null, mapaClave = '';
+function pintarMapa() {
+  const mapa = $('mapa');
+  const ver = !!(cancion && zoomOn);
+  if (mapa.hidden === ver) mapa.hidden = !ver;
+  if (!ver) return;
+  const L = cancion.len;
+  const v = $('mapaVentana').style;
+  v.left = (vista.i / L * 100) + '%';
+  v.width = Math.max(1, (vista.f - vista.i) / L * 100) + '%';
+  $('mapaPos').style.left = (pos / L * 100) + '%';
+  const clave = cortes.map((c) => c.a + '-' + c.b).join(',');
+  if (clave !== mapaClave) {
+    mapaClave = clave;
+    mapa.querySelectorAll('.mapa-corte').forEach((n) => n.remove());
+    for (const c of cortes) {
+      const d = document.createElement('div');
+      d.className = 'mapa-corte';
+      d.style.left = (c.a / L * 100) + '%';
+      d.style.width = Math.max(0.3, (c.b - c.a) / L * 100) + '%';
+      mapa.insertBefore(d, $('mapaVentana'));
+    }
+  }
+}
+$('mapa').addEventListener('pointerdown', (e) => {
+  if (!cancion || !zoomOn) return;
+  const r = $('mapa').getBoundingClientRect();
+  if (!r.width) return;
+  const s = (e.clientX - r.left) / r.width * cancion.len;
+  const ancho = vista.f - vista.i;
+  // Si tocas fuera de la ventana, la ventana salta para quedar centrada ahí
+  if (s < vista.i || s > vista.f) moverVista(s - ancho / 2 - vista.i);
+  mapaArrastre = { id: e.pointerId, x: e.clientX };
+  $('mapa').setPointerCapture(e.pointerId);
+  vistaLibreHasta = performance.now() + 8000;
+});
+$('mapa').addEventListener('pointermove', (e) => {
+  if (!mapaArrastre || e.pointerId !== mapaArrastre.id) return;
+  const r = $('mapa').getBoundingClientRect();
+  if (!r.width) return;
+  moverVista((e.clientX - mapaArrastre.x) / r.width * cancion.len);
+  mapaArrastre.x = e.clientX;
+});
+['pointerup', 'pointercancel'].forEach((n) => $('mapa').addEventListener(n, () => { mapaArrastre = null; }));
 
 function terminarLoop() {
   const min = cancion.sr * 0.25;
@@ -2190,6 +2396,7 @@ function alternarZoom() {
   else { vista.i = 0; vista.f = cancion.len; baseSucia = true; }
   $('zoom').textContent = zoomOn ? t('alejar') : t('acercar');
   $('zoom').classList.toggle('active', zoomOn);
+  vistaLibreHasta = 0;
 }
 
 /* =====================================================================
@@ -3438,13 +3645,18 @@ function actualizarEntradaUI() {
   $('entradaAuto').classList.toggle('active', entrada.auto && entrada.inicio != null);
   $('entradaHora').textContent = entrada.inicio != null ? fmt(entrada.inicio) : '—';
   // Resumen: 1 2 3 4 · 1 2 → entra en el 3
-  const n = c + entrada.tiempo - 1;
-  const partes = [];
-  for (let i = 0; i < n; i++) partes.push((i % c === 0 && i ? '· ' : '') + ((i % c) + 1));
+  const partes = pulsosCuenta(true).golpes.map((g, i) => (g.n === 1 && i ? '· ' : '') + g.n + (g.largo ? ' —' : ''));
   $('entradaResumen').innerHTML = partes.join(' ') + ' → <b>' + t('entraEn').replace('{n}', entrada.tiempo) + '</b>';
+  $('estiloFila').hidden = c !== 4;
+  document.querySelectorAll('#estiloCuenta button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.estilo === estiloCuenta ? 'true' : 'false'));
 }
 
 $('entradaAuto').addEventListener('click', () => autoEntrada(false));
+document.querySelectorAll('#estiloCuenta button').forEach((b) => b.addEventListener('click', () => {
+  estiloCuenta = b.dataset.estilo;
+  guardarPref('estiloCuenta', estiloCuenta);
+  actualizarEntradaUI();
+}));
 document.querySelectorAll('#entradaCompas button').forEach((b) => b.addEventListener('click', () => {
   const c = +b.dataset.compas;
   if (entrada.auto) { entrada.compas = c; autoEntrada(true); actualizarEntradaUI(); }
@@ -3642,6 +3854,7 @@ $('btnCorte').addEventListener('click', marcarCorte);
   let id = leerPref('idioma', null);
   if (!id) id = navigator.language && navigator.language.slice(0, 2) !== 'es' ? 'en' : 'es';
   cuentaOn = leerPref('cuenta', false);
+  estiloCuenta = leerPref('estiloCuenta', 'normal');
   respiroOn = leerPref('respiro', false);
   vinilo = leerPref('vinilo', false);
   $('cuentaOn').checked = cuentaOn;
