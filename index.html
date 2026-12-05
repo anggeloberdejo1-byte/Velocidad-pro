@@ -29,6 +29,7 @@
     --verdigris: #b8871f;
     --rust: #93583a;
     --focus: #c99a2e;
+    --corte: #2fa8e0; /* celeste de los cortes: igual en todas las paletas, para que no se confunda con el loop */
   }
 
   * { box-sizing: border-box; }
@@ -649,6 +650,43 @@
   }
 
 
+
+
+  /* ---- Cortes marcados en la onda ---- */
+  .tiempos-medio { display: flex; gap: 6px; }
+  #btnCorte { border-color: var(--corte); color: var(--corte); }
+  #btnCorte.abierto { background: var(--corte); color: #fff; }
+  .corte-aviso {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--corte);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .corte-aviso.dentro { font-size: 15px; padding: 5px 16px; }
+  .secciones li.corte-li .s-nombre { color: var(--corte); }
+  @media (min-width: 900px) and (hover: hover) { .corte-aviso { font-size: 16px; } .corte-aviso.dentro { font-size: 19px; } }
+
+  /* ---- Entrada de la canción (cuenta con anacrusa) ---- */
+  .entrada {
+    margin: 4px 0 10px;
+    padding: 12px 0 4px 14px;
+    border-left: 3px solid var(--brass);
+  }
+  .entrada .fila { margin-bottom: 10px; }
+  .entrada .seg button { min-width: 40px; }
+  .entrada-resumen { margin: 4px 0 12px; color: var(--brass); font-size: 14px; }
+  .entrada-resumen b { color: var(--parchment); }
+
   /* ---- Globo con el atajo de teclado (al dejar el cursor encima) ---- */
   .globo {
     position: fixed;
@@ -814,10 +852,14 @@
     <div class="onda-wrap">
       <canvas id="onda"></canvas>
       <div class="onda-vacia" id="ondaVacia" data-i18n="ondaVacia">Abre una canción para empezar</div>
+      <div class="corte-aviso" id="corteAviso" hidden></div>
     </div>
     <div class="tiempos">
       <span class="mono" id="tActual">0:00.0</span>
-      <button class="chip" id="zoom" type="button" data-tip="tipZoom" data-i18n="acercar">Acercar</button>
+      <span class="tiempos-medio">
+        <button class="chip" id="zoom" type="button" data-tip="tipZoom" data-i18n="acercar">Acercar</button>
+        <button class="chip" id="btnCorte" type="button" data-tip="tipCorte" data-i18n="corteBtn">Corte</button>
+      </span>
       <span class="mono" id="tTotal">0:00</span>
     </div>
     <div class="transporte">
@@ -918,9 +960,34 @@
       <input type="checkbox" id="loopOn">
     </label>
     <label class="switch">
-      <span><span data-i18n="cuenta">Cuenta antes de empezar</span><small data-i18n="cuentaNota">4 clicks al tempo actual, para entrar a tiempo.</small></span>
+      <span><span data-i18n="cuenta">Cuenta antes de empezar</span><small data-i18n="cuentaNota">Clicks al tempo actual. Desde el principio, cuenta hasta el tiempo donde entra la canción.</small></span>
       <input type="checkbox" id="cuentaOn">
     </label>
+    <div class="entrada" id="entradaCaja" hidden>
+      <div class="fila">
+        <span class="tempo-label" data-i18n="entradaT">La canción entra en el tiempo</span>
+        <div class="seg" id="entradaTiempo"></div>
+        <button class="chip" id="entradaAuto" type="button" data-tip="tipAuto">Auto</button>
+      </div>
+      <div class="fila">
+        <span class="tempo-label" data-i18n="compasT">Tiempos por compás</span>
+        <div class="seg" id="entradaCompas">
+          <button type="button" data-compas="2" aria-pressed="false">2</button>
+          <button type="button" data-compas="3" aria-pressed="false">3</button>
+          <button type="button" data-compas="4" aria-pressed="true">4</button>
+        </div>
+      </div>
+      <div class="fila">
+        <span class="tempo-label" data-i18n="primerTiempo">Arranca en</span>
+        <span class="mono" id="entradaHora">—</span>
+        <button class="chip" type="button" id="entradaMenos" aria-label="−20 ms">−</button>
+        <button class="chip" type="button" id="entradaAqui" data-i18n="aqui">Aquí</button>
+        <button class="chip" type="button" id="entradaMas" aria-label="+20 ms">+</button>
+      </div>
+      <p class="entrada-resumen mono" id="entradaResumen"></p>
+      <button class="boton principal" id="entradaProbar" type="button" data-i18n="probarCuenta">Probar desde el principio</button>
+      <p class="nota" data-i18n="entradaNota">Solo cuando tocas desde el principio. Si empiezas en otro punto o en el loop, cuenta un compás normal. «Arranca en» es el momento exacto de ese tiempo: muévelo con − / + (20 ms) o con «Aquí» mientras suena.</p>
+    </div>
     <label class="switch">
       <span><span data-i18n="pausaVuelta">Respiro entre vueltas</span><small data-i18n="pausaVueltaNota">Un compás de silencio antes de repetir el loop.</small></span>
       <input type="checkbox" id="respiroOn">
@@ -933,6 +1000,10 @@
         <button class="boton principal" id="guardarSeccion" type="button" data-i18n="guardar">Guardar</button>
       </div>
       <ul class="secciones" id="secciones"></ul>
+    </div>
+    <div class="bloque">
+      <span class="tempo-label" data-i18n="cortes">Cortes marcados</span>
+      <ul class="secciones" id="listaCortes"></ul>
     </div>
   </section>
 
@@ -1036,6 +1107,7 @@
     <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
     <kbd>L</kbd> <span data-i18n="atajoLoop">poner/quitar loop</span> ·
     <kbd>Z</kbd> <span data-i18n="acercar">Acercar</span> ·
+    <kbd>C</kbd> <span data-i18n="atajoCorte">corte</span> · <kbd>Shift</kbd>+<kbd>C</kbd> <span data-i18n="atajoBorrarCorte">borrar corte</span> ·
     <kbd>T</kbd> Tap ·
     <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span> ·
     <kbd>P</kbd> <span data-i18n="atajoPartitura">partitura</span>
@@ -1324,7 +1396,7 @@ const TEXTOS = {
     aqui: 'Aquí',
     loopNota: 'Arrastra sobre la onda para marcar un loop, o toca «Aquí» mientras suena. Los botones − y + mueven el punto 50 ms.',
     repetir: 'Repetir A–B',
-    cuenta: 'Cuenta antes de empezar', cuentaNota: '4 clicks al tempo actual, para entrar a tiempo.',
+    cuenta: 'Cuenta antes de empezar', cuentaNota: 'Clicks al tempo actual. Desde el principio, cuenta hasta el tiempo donde entra la canción.',
     pausaVuelta: 'Respiro entre vueltas', pausaVueltaNota: 'Un compás de silencio antes de repetir el loop.',
     secciones: 'Secciones guardadas', seccion: 'Sección', seccionPh: 'Nombre (ej. Coro, Solo)', guardar: 'Guardar',
     sinSecciones: 'Todavía no hay secciones. Marca un loop y guárdalo con un nombre.',
@@ -1365,6 +1437,17 @@ const TEXTOS = {
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
+    corteBtn: 'Corte', cerrarCorte: 'Fin del corte', cortes: 'Cortes marcados',
+    sinCortes: 'Todavía no hay cortes. Toca «Corte» (o la tecla C) donde empieza y otra vez donde termina.',
+    corteInicio: 'Empieza el corte. Toca «Corte» (o C) otra vez donde termina.', corteGuardado: 'Corte guardado',
+    corteBorrado: 'Corte borrado', corteCancelado: 'Corte cancelado', sinCortesBorrar: 'No hay cortes para borrar',
+    vieneCorte: 'CORTE EN {n}', enCorte: 'CORTE', corteN: 'Corte {n}', atajoCorte: 'corte', atajoBorrarCorte: 'borrar corte',
+    tipCorte: 'Marca un corte: toca donde empieza y otra vez donde termina · tecla [C]   ·   [Shift]+[C] borra el corte donde estás',
+    entradaT: 'La canción entra en el tiempo', compasT: 'Tiempos por compás', primerTiempo: 'Arranca en',
+    probarCuenta: 'Probar desde el principio', entraEn: 'entra en el {n}',
+    entradaNota: 'Solo cuando tocas desde el principio. Si empiezas en otro punto o en el loop, cuenta un compás normal. «Arranca en» es el momento exacto de ese tiempo: muévelo con − / + (20 ms) o con «Aquí» mientras suena.',
+    entradaAdivinada: 'Parece que entra en el {n}. Si no, cámbialo.', entradaNoSe: 'No encontré dónde empieza la música.',
+    tipAuto: 'Escucha la canción y adivina en qué tiempo entra',
     tipPlay: 'Tocar / pausar · tecla [Espacio]',
     tipInicio: 'Volver al inicio (al punto A si el loop está activo) · tecla [Inicio] (en Mac: [fn]+[←])',
     tipAtras: 'Atrás 5 s · tecla [←]   ·   [Shift]+[←] = 1 s',
@@ -1396,7 +1479,7 @@ const TEXTOS = {
     aqui: 'Here',
     loopNota: 'Drag across the waveform to set a loop, or tap “Here” while it plays. The − and + buttons move the point by 50 ms.',
     repetir: 'Repeat A–B',
-    cuenta: 'Count-in', cuentaNota: '4 clicks at the current tempo so you come in on time.',
+    cuenta: 'Count-in', cuentaNota: 'Clicks at the current tempo. From the start, it counts up to the beat where the song comes in.',
     pausaVuelta: 'Breather between loops', pausaVueltaNota: 'One bar of silence before the loop repeats.',
     secciones: 'Saved sections', seccion: 'Section', seccionPh: 'Name (e.g. Chorus, Solo)', guardar: 'Save',
     sinSecciones: 'No sections yet. Set a loop and save it with a name.',
@@ -1437,6 +1520,17 @@ const TEXTOS = {
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
+    corteBtn: 'Break', cerrarCorte: 'End break', cortes: 'Marked breaks',
+    sinCortes: 'No breaks yet. Tap “Break” (or the C key) where it starts and again where it ends.',
+    corteInicio: 'Break started. Tap “Break” (or C) again where it ends.', corteGuardado: 'Break saved',
+    corteBorrado: 'Break deleted', corteCancelado: 'Break canceled', sinCortesBorrar: 'No breaks to delete',
+    vieneCorte: 'BREAK IN {n}', enCorte: 'BREAK', corteN: 'Break {n}', atajoCorte: 'break', atajoBorrarCorte: 'delete break',
+    tipCorte: 'Mark a break: tap where it starts and again where it ends · [C] key   ·   [Shift]+[C] deletes the break you’re on',
+    entradaT: 'The song comes in on beat', compasT: 'Beats per bar', primerTiempo: 'Starts at',
+    probarCuenta: 'Try it from the start', entraEn: 'comes in on {n}',
+    entradaNota: 'Only when you play from the start. From anywhere else (or in the loop) it counts one plain bar. “Starts at” is the exact moment of that beat: move it with − / + (20 ms) or with “Here” while it plays.',
+    entradaAdivinada: 'Looks like it comes in on {n}. If not, change it.', entradaNoSe: 'Couldn’t find where the music starts.',
+    tipAuto: 'Listens to the song and guesses which beat it comes in on',
     tipPlay: 'Play / pause · [Space] key',
     tipInicio: 'Back to the start (to point A when the loop is on) · [Home] key (on Mac: [fn]+[←])',
     tipAtras: 'Back 5 s · [←] key   ·   [Shift]+[←] = 1 s',
@@ -1465,6 +1559,7 @@ function aplicarIdioma(nuevo) {
   guardarPref('idioma', nuevo);
   actualizarTodo();
   if (typeof pintarTemas === 'function') { pintarTemas(); pintarCuerdas(); }
+  if (typeof actualizarEntradaUI === 'function') actualizarEntradaUI();
 }
 
 /* =====================================================================
@@ -1480,7 +1575,11 @@ let tempo = 1, semis = 0, cents = 0, vinilo = false;
 let bpm = null;
 const loop = { on: false, a: 0, b: 0 };
 let cuentaOn = false, respiroOn = false;
+const entradaNueva = () => ({ tiempo: 1, inicio: null, compas: 4, auto: true });
+let entrada = entradaNueva();
 let secciones = [];
+let cortes = [];          // [{ a, b }] en muestras, guardados por canción
+let corteAbierto = null;  // dónde empezó el corte que estás marcando
 const BANDAS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const PRESETS_EQ = {
   pPlano: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -1631,10 +1730,21 @@ async function tocar() {
   let at = 0;
   if (cuentaOn) {
     if (bpm) {
+      const c = entrada.compas;
       const beat = 60 / (bpm * tempo);
+      // Desde el principio: un compás y luego hasta el tiempo donde entra la canción
+      // (entra en el 3 → 1 2 3 4 · 1 2 → canción). Un pedacito antes del tiempo
+      // se deja sonar, por si la primera nota cae en el "y".
+      const desdeInicio = entrada.inicio != null && pos <= Math.round((entrada.inicio + 0.05) * cancion.sr);
+      const n = desdeInicio ? c + entrada.tiempo - 1 : c;
+      let antes = 0;
+      if (desdeInicio) {
+        antes = Math.min(entrada.inicio, 0.5 * 60 / bpm);
+        irA(Math.round((entrada.inicio - antes) * cancion.sr));
+      }
       const t0 = actx.currentTime + 0.08;
-      for (let i = 0; i < 4; i++) click(t0 + i * beat, i === 0);
-      at = t0 + 4 * beat;
+      for (let i = 0; i < n; i++) click(t0 + i * beat, i % c === 0);
+      at = t0 + n * beat - antes / tempo;
     } else {
       aviso(t('cuentaSinBpm'));
     }
@@ -1697,10 +1807,13 @@ async function cargarArchivo(archivo, esUltima) {
 
     const guardado = leerPref('cancion:' + cancion.clave, null);
     secciones = (guardado && guardado.secciones) || [];
+    cortes = (guardado && guardado.cortes) || [];
+    corteAbierto = null;
     tempo = guardado && guardado.tempo ? guardado.tempo : 1;
     semis = (guardado && guardado.semis) || 0;
     cents = (guardado && guardado.cents) || 0;
     bpm = guardado && guardado.bpm ? guardado.bpm : null;
+    entrada = Object.assign(entradaNueva(), (guardado && guardado.entrada) || {});
     if (subida.on) pararSubida();
 
     enviarParam();
@@ -1717,6 +1830,8 @@ async function cargarArchivo(archivo, esUltima) {
     baseSucia = true;
     actualizarTodo();
     pintarSecciones();
+    pintarCortes();
+    actualizarEntradaUI();
 
     if ('mediaSession' in navigator) {
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: $('nombre').textContent, artist: 'Velocidad Pro' }); } catch (e) {}
@@ -1727,7 +1842,10 @@ async function cargarArchivo(archivo, esUltima) {
         bpm = detectarBPM(cancion.mono, cancion.sr);
         actualizarTodo();
         enviarLoop();
+        if (entrada.auto) autoEntrada(true);
       }, 30);
+    } else if (entrada.inicio == null) {
+      setTimeout(() => autoEntrada(true), 30);
     }
     if (!esUltima) guardarUltima(archivo);
   } catch (e) {
@@ -1741,7 +1859,7 @@ function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => {
-    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones });
+    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes });
   }, 300);
 }
 
@@ -1842,6 +1960,7 @@ function tap() {
   // Si estás tocando encima de la versión lenta, el tap mide el tempo ya cambiado.
   bpm = Math.round((60000 / prom) / tempo * 2) / 2;
   actualizarTodo();
+  if (entrada.auto) autoEntrada(true);
   guardarCancion();
   enviarLoop();
 }
@@ -1861,7 +1980,7 @@ let col = {};
 function leerColores() {
   const css = getComputedStyle(document.documentElement);
   const v = (n) => css.getPropertyValue('--' + n).trim();
-  col = { dim: v('parchment-dim'), brass: v('brass'), ember: v('ember'), surface: v('surface'), parchment: v('parchment') };
+  col = { dim: v('parchment-dim'), brass: v('brass'), ember: v('ember'), surface: v('surface'), parchment: v('parchment'), corte: v('corte') || '#2fa8e0' };
   baseSucia = true;
   if (typeof dibujarCurva === 'function') dibujarCurva();
 }
@@ -1951,6 +2070,7 @@ function cuadro() {
     g2.globalAlpha = 1;
   }
 
+  pintarCortesFondo(W, H);
   const xP = aX(pos);
   g2.drawImage(baseApagada, 0, 0);
   g2.save();
@@ -1982,6 +2102,8 @@ function cuadro() {
   }
 
   pintarMarcasDecimos(W, H, dpr);
+  pintarCortesBordes(W, H, dpr);
+  avisarCorte();
 
   g2.fillStyle = col.parchment;
   g2.fillRect(Math.round(xP) - dpr, 0, 2 * dpr, H);
@@ -2249,7 +2371,7 @@ function actualizarTodo() {
   actualizarLoopUI();
   actualizarPlay();
   actualizarSubidaUI();
-  if (cancion) pintarSecciones();
+  if (cancion) { pintarSecciones(); pintarCortes(); }
 }
 
 /* =====================================================================
@@ -2790,8 +2912,8 @@ $('adelante').addEventListener('click', () => cancion && irA(pos + cancion.sr * 
 $('btnLoop').addEventListener('click', () => alternarLoop());
 $('zoom').addEventListener('click', alternarZoom);
 
-$('bpmMitad').addEventListener('click', () => { if (bpm) { bpm = Math.round(bpm / 2 * 2) / 2; actualizarTodo(); guardarCancion(); enviarLoop(); } });
-$('bpmDoble').addEventListener('click', () => { if (bpm) { bpm = bpm * 2; actualizarTodo(); guardarCancion(); enviarLoop(); } });
+$('bpmMitad').addEventListener('click', () => { if (bpm) { bpm = Math.round(bpm / 2 * 2) / 2; actualizarTodo(); if (entrada.auto) autoEntrada(true); guardarCancion(); enviarLoop(); } });
+$('bpmDoble').addEventListener('click', () => { if (bpm) { bpm = bpm * 2; actualizarTodo(); if (entrada.auto) autoEntrada(true); guardarCancion(); enviarLoop(); } });
 $('tap').addEventListener('click', tap);
 
 document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
@@ -2832,7 +2954,7 @@ document.querySelectorAll('[data-nudge]').forEach((b) => b.addEventListener('cli
   empujar(punto, +dir);
 }));
 $('loopOn').addEventListener('change', (e) => alternarLoop(e.target.checked));
-$('cuentaOn').addEventListener('change', (e) => { cuentaOn = e.target.checked; guardarPref('cuenta', cuentaOn); });
+$('cuentaOn').addEventListener('change', (e) => { cuentaOn = e.target.checked; guardarPref('cuenta', cuentaOn); actualizarEntradaUI(); });
 $('respiroOn').addEventListener('change', (e) => { respiroOn = e.target.checked; guardarPref('respiro', respiroOn); enviarLoop(); });
 $('guardarSeccion').addEventListener('click', guardarSeccion);
 $('nombreSeccion').addEventListener('keydown', (e) => { if (e.key === 'Enter') guardarSeccion(); });
@@ -2878,6 +3000,8 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'b' || k === 'B') marcar('b');
   else if (k === 'l' || k === 'L') alternarLoop();
   else if (k === 'z' || k === 'Z') alternarZoom();
+  else if (k === 'C' && e.shiftKey) borrarCorte();
+  else if (k === 'c' || k === 'C') marcarCorte();
   else if (k === 't' || k === 'T') tap();
   else if (k === 'p' || k === 'P') alternarPartitura();
   else if (k === 'Home') irA(loop.on ? loop.a : 0);
@@ -3197,6 +3321,285 @@ function iniciarPartitura() {
 
 
 /* =====================================================================
+ * Entrada de la canción (en qué tiempo del compás empieza)
+ *
+ * 1) Busca la primera nota (el primer sonido fuerte después del silencio).
+ * 2) Arma la rejilla de pulsos con el BPM y la cuadra con los golpes.
+ * 3) Busca dónde "entra la banda" (sube de golpe la energía de los graves):
+ *    ahí suele estar el 1. Contando hacia atrás sabe en qué tiempo entró
+ *    la primera nota. Es una suposición: si se equivoca, se corrige a mano.
+ * ===================================================================== */
+function detectarEntrada(mono, sr, bpm, compas) {
+  const fps = 100, hop = Math.round(sr / fps), win = hop * 2;
+  const total = Math.min(mono.length, sr * 90);
+  const F = Math.floor((total - win) / hop);
+  if (!bpm || F < fps * 3) return null;
+  const amp = new Float32Array(F), grave = new Float32Array(F), golpe = new Float32Array(F);
+  const a = 1 - Math.exp(-2 * Math.PI * 180 / sr);
+  let y = 0, prevE = 0;
+  for (let f = 0; f < F; f++) {
+    const ini = f * hop;
+    let e = 0, eb = 0;
+    for (let i = ini; i < ini + hop; i++) { const x = mono[i]; y += a * (x - y); e += x * x; eb += y * y; }
+    for (let i = ini + hop; i < ini + win; i++) { const x = mono[i]; e += x * x; }
+    amp[f] = Math.sqrt(e / win);
+    grave[f] = eb / hop;
+    const E = Math.log(1 + 1000 * e);
+    golpe[f] = Math.max(0, E - prevE);
+    prevE = E;
+  }
+  // Primera nota
+  const orden = Array.from(amp).sort((p, q) => p - q);
+  const p95 = orden[Math.floor(orden.length * 0.95)] || 0;
+  if (p95 <= 1e-5) return null;
+  const umbral = p95 * 0.08;
+  let nota = amp.findIndex((v) => v > umbral);
+  if (nota < 0) return null;
+  while (nota > 0 && amp[nota - 1] > umbral * 0.3 && amp[nota - 1] < amp[nota]) nota--;
+
+  // Rejilla de pulsos cuadrada con los golpes (desde la primera nota, 30 s)
+  const cps = sr / hop;            // cuadros por segundo reales
+  const P = cps * 60 / bpm;
+  const hasta = Math.min(F - 1, nota + Math.round(cps * 30));
+  let mejorFase = 0, mejor = -1;
+  for (let fase = 0; fase < P; fase += 0.5) {
+    let s = 0;
+    const k0 = Math.ceil((nota - P - fase) / P);
+    for (let k = Math.max(0, k0); fase + k * P <= hasta; k++) {
+      const c = Math.round(fase + k * P);
+      s += Math.max(golpe[c] || 0, 0.6 * (golpe[c - 1] || 0), 0.6 * (golpe[c + 1] || 0));
+    }
+    if (s > mejor) { mejor = s; mejorFase = fase; }
+  }
+  // El pulso de la entrada: el primero que no quede claramente antes de la nota
+  let k = Math.ceil((nota - 0.15 * P - mejorFase) / P);
+  const pulsoF = mejorFase + k * P;
+
+  // Energía de graves por pulso, desde la entrada
+  const B = [];
+  for (let j = 0; j < 96; j++) {
+    const i0 = Math.round(pulsoF + j * P), i1 = Math.round(pulsoF + (j + 1) * P);
+    if (i1 >= F) break;
+    let s = 0;
+    for (let i = Math.max(0, i0); i < i1; i++) s += grave[i];
+    B.push(s / Math.max(1, i1 - i0));
+  }
+  const maxB = Math.max(...B, 1e-12);
+  // El salto más claro de graves (el pulso donde mejor se separa "antes" de "después")
+  let salto = 0, mejorRazon = 3;
+  for (let j = 1; j + 3 < B.length && j <= 16 * compas; j++) {
+    let antes = 0, despues = 0;
+    for (let i = 0; i < j; i++) antes += B[i];
+    for (let i = j; i < j + 4; i++) despues += B[i];
+    antes /= j; despues /= 4;
+    const razon = despues / (antes + maxB * 0.01);
+    if (despues > 0.3 * maxB && razon > mejorRazon) { mejorRazon = razon; salto = j; }
+  }
+  const tiempo = ((-salto % compas) + compas) % compas + 1;
+  // El golpe se marca ~1,5 cuadros antes del ataque real (ventana doble).
+  return { inicio: Math.max(0, (pulsoF + 1.5) / cps), tiempo };
+}
+
+function autoEntrada(callado) {
+  if (!cancion) return;
+  if (!bpm) { if (!callado) aviso(t('cuentaSinBpm')); return; }
+  const r = detectarEntrada(cancion.mono, cancion.sr, bpm, entrada.compas);
+  if (!r) { if (!callado) aviso(t('entradaNoSe')); return; }
+  entrada.inicio = r.inicio;
+  entrada.tiempo = r.tiempo;
+  entrada.auto = true;
+  guardarCancion();
+  actualizarEntradaUI();
+  if (!callado) aviso(t('entradaAdivinada').replace('{n}', r.tiempo));
+}
+function ponerEntrada(cambios) {
+  Object.assign(entrada, cambios, { auto: false });
+  if (entrada.tiempo > entrada.compas) entrada.tiempo = 1;
+  if (entrada.inicio != null && cancion) entrada.inicio = Math.max(0, Math.min(cancion.dur - 0.1, entrada.inicio));
+  guardarCancion();
+  actualizarEntradaUI();
+}
+function actualizarEntradaUI() {
+  $('entradaCaja').hidden = !cuentaOn;
+  const c = entrada.compas;
+  const caja = $('entradaTiempo');
+  if (caja.children.length !== c) {
+    caja.innerHTML = '';
+    for (let i = 1; i <= c; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = i;
+      b.addEventListener('click', () => ponerEntrada({ tiempo: i }));
+      caja.appendChild(b);
+    }
+  }
+  [...caja.children].forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === entrada.tiempo ? 'true' : 'false'));
+  document.querySelectorAll('#entradaCompas button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.compas === c ? 'true' : 'false'));
+  $('entradaAuto').classList.toggle('active', entrada.auto && entrada.inicio != null);
+  $('entradaHora').textContent = entrada.inicio != null ? fmt(entrada.inicio) : '—';
+  // Resumen: 1 2 3 4 · 1 2 → entra en el 3
+  const n = c + entrada.tiempo - 1;
+  const partes = [];
+  for (let i = 0; i < n; i++) partes.push((i % c === 0 && i ? '· ' : '') + ((i % c) + 1));
+  $('entradaResumen').innerHTML = partes.join(' ') + ' → <b>' + t('entraEn').replace('{n}', entrada.tiempo) + '</b>';
+}
+
+$('entradaAuto').addEventListener('click', () => autoEntrada(false));
+document.querySelectorAll('#entradaCompas button').forEach((b) => b.addEventListener('click', () => {
+  const c = +b.dataset.compas;
+  if (entrada.auto) { entrada.compas = c; autoEntrada(true); actualizarEntradaUI(); }
+  else ponerEntrada({ compas: c });
+}));
+$('entradaAqui').addEventListener('click', () => { if (cancion) ponerEntrada({ inicio: pos / cancion.sr }); });
+$('entradaMenos').addEventListener('click', () => { if (cancion && entrada.inicio != null) ponerEntrada({ inicio: entrada.inicio - 0.02 }); });
+$('entradaMas').addEventListener('click', () => { if (cancion && entrada.inicio != null) ponerEntrada({ inicio: entrada.inicio + 0.02 }); });
+$('entradaProbar').addEventListener('click', () => {
+  if (!cancion) return;
+  if (sonando) pausar();
+  if (loop.on) alternarLoop(false);
+  irA(0);
+  tocar();
+});
+
+
+/* =====================================================================
+ * Cortes: marcas celestes en la onda para acordarte de dónde viene un
+ * corte (sin partitura). C (o el botón «Corte») al principio y otra vez
+ * al final; Shift+C borra el corte donde estás. Mientras suena avisa
+ * «CORTE EN 4·3·2·1» un compás antes.
+ * ===================================================================== */
+function marcarCorte() {
+  if (!cancion) return;
+  if (corteAbierto == null) {
+    corteAbierto = pos;
+    aviso(t('corteInicio'));
+  } else {
+    let a = Math.min(corteAbierto, pos), b = Math.max(corteAbierto, pos);
+    b = Math.max(b, Math.min(cancion.len, a + Math.round(cancion.sr * 0.25)));
+    cortes.push({ a, b });
+    cortes.sort((p, q) => p.a - q.a);
+    corteAbierto = null;
+    guardarCancion();
+    aviso(t('corteGuardado'));
+  }
+  pintarCortes();
+}
+function borrarCorte(i) {
+  if (!cancion) return;
+  if (i == null && corteAbierto != null) { corteAbierto = null; pintarCortes(); aviso(t('corteCancelado')); return; }
+  if (i == null) {
+    if (!cortes.length) { aviso(t('sinCortesBorrar')); return; }
+    // El corte donde estás; si no estás dentro de ninguno, el más cercano.
+    i = cortes.findIndex((c) => pos >= c.a && pos <= c.b);
+    if (i < 0) {
+      let mejor = Infinity;
+      cortes.forEach((c, j) => { const d = Math.min(Math.abs(pos - c.a), Math.abs(pos - c.b)); if (d < mejor) { mejor = d; i = j; } });
+    }
+  }
+  cortes.splice(i, 1);
+  guardarCancion();
+  pintarCortes();
+  aviso(t('corteBorrado'));
+}
+function pintarCortes() {
+  const btn = $('btnCorte');
+  btn.textContent = corteAbierto != null ? t('cerrarCorte') : t('corteBtn');
+  btn.classList.toggle('abierto', corteAbierto != null);
+  const ul = $('listaCortes');
+  ul.innerHTML = '';
+  if (!cancion || !cortes.length) {
+    const li = document.createElement('li');
+    li.className = 'vacio';
+    li.textContent = t('sinCortes');
+    ul.appendChild(li);
+    return;
+  }
+  cortes.forEach((c, i) => {
+    const li = document.createElement('li');
+    li.className = 'corte-li';
+    const n = document.createElement('span'); n.className = 's-nombre'; n.textContent = t('corteN').replace('{n}', i + 1);
+    const tt = document.createElement('span'); tt.className = 's-tiempo';
+    tt.textContent = fmt(c.a / cancion.sr) + '–' + fmt(c.b / cancion.sr);
+    const ir = document.createElement('button'); ir.className = 'chip'; ir.type = 'button'; ir.textContent = t('ir');
+    ir.onclick = () => irA(c.a - Math.round(cancion.sr * unCompas())); // un compás antes, para llegar preparado
+    const borrar = document.createElement('button'); borrar.className = 'chip'; borrar.type = 'button'; borrar.textContent = '✕';
+    borrar.setAttribute('aria-label', t('borrar') + ' ' + n.textContent);
+    borrar.onclick = () => borrarCorte(i);
+    li.append(n, tt, ir, borrar);
+    ul.appendChild(li);
+  });
+}
+// Segundos de canción que dura un compás (sin BPM, 2 s)
+const unCompas = () => (bpm ? (entrada.compas || 4) * 60 / bpm : 2);
+
+function pintarCortesFondo(W, H) {
+  g2.fillStyle = col.corte;
+  for (const c of cortes) {
+    const x0 = aX(c.a), x1 = aX(c.b);
+    if (x1 < 0 || x0 > W) continue;
+    g2.globalAlpha = pos >= c.a && pos <= c.b ? 0.32 : 0.2;
+    g2.fillRect(x0, 0, Math.max(2, x1 - x0), H);
+  }
+  g2.globalAlpha = 1;
+}
+function pintarCortesBordes(W, H, dpr) {
+  g2.fillStyle = col.corte;
+  g2.font = `700 ${11 * dpr}px "IBM Plex Mono", monospace`;
+  g2.textBaseline = 'top';
+  const tw = 15 * dpr, th = 16 * dpr;
+  const etiqueta = (x) => {
+    g2.fillRect(x, H - th, tw, th);
+    g2.fillStyle = '#fff';
+    g2.fillText('C', x + 4 * dpr, H - th + 2.5 * dpr);
+    g2.fillStyle = col.corte;
+  };
+  for (const c of cortes) {
+    const x0 = Math.round(aX(c.a)), x1 = Math.round(aX(c.b));
+    if (x1 < -tw || x0 > W + tw) continue;
+    g2.fillRect(x0 - dpr, 0, 2 * dpr, H);
+    g2.fillRect(x1 - dpr, 0, 2 * dpr, H);
+    etiqueta(x0);
+    etiqueta(x1 - tw);
+  }
+  if (corteAbierto != null) {
+    const x = Math.round(aX(corteAbierto));
+    g2.setLineDash([4 * dpr, 4 * dpr]);
+    g2.strokeStyle = col.corte;
+    g2.lineWidth = 2 * dpr;
+    g2.beginPath(); g2.moveTo(x, 0); g2.lineTo(x, H); g2.stroke();
+    g2.setLineDash([]);
+    etiqueta(x);
+    // lo que va quedando marcado mientras suena
+    const a = Math.min(corteAbierto, pos), b = Math.max(corteAbierto, pos);
+    g2.globalAlpha = 0.12;
+    g2.fillRect(aX(a), 0, aX(b) - aX(a), H);
+    g2.globalAlpha = 1;
+  }
+}
+let textoCorte = '';
+function avisarCorte() {
+  let texto = '', dentro = false;
+  if (sonando && cortes.length) {
+    const c = cortes.find((c) => pos >= c.a && pos <= c.b);
+    if (c) { texto = t('enCorte'); dentro = true; }
+    else {
+      const sig = cortes.find((c) => c.a > pos);
+      if (sig) {
+        const d = (sig.a - pos) / cancion.sr; // segundos de canción
+        if (d <= unCompas()) texto = t('vieneCorte').replace('{n}', bpm ? Math.ceil(d * bpm / 60 - 0.02) : Math.ceil(d) + ' s');
+      }
+    }
+  }
+  if (texto === textoCorte) return;
+  textoCorte = texto;
+  const el = $('corteAviso');
+  el.hidden = !texto;
+  el.textContent = texto;
+  el.classList.toggle('dentro', dentro);
+}
+$('btnCorte').addEventListener('click', marcarCorte);
+
+/* =====================================================================
  * Globo con el atajo: deja el cursor un ratico sobre un botón y te dice
  * qué tecla hace lo mismo. Solo con mouse (en el celular no estorba).
  * Los [corchetes] del texto se dibujan como teclas.
@@ -3242,6 +3645,7 @@ function iniciarPartitura() {
   respiroOn = leerPref('respiro', false);
   vinilo = leerPref('vinilo', false);
   $('cuentaOn').checked = cuentaOn;
+  $('entradaCaja').hidden = !cuentaOn;
   $('respiroOn').checked = respiroOn;
   $('vinilo').checked = vinilo;
   const sonidoGuardado = leerPref('sonido', {});
