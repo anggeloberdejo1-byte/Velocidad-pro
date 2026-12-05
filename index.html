@@ -209,6 +209,50 @@
   .abrir-titulo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 0.04em; color: var(--brass); }
   .abrir-sub { font-size: 13px; color: var(--parchment-dim); }
 
+  /* ---- Repertorio: pestañas de canciones e historial ---- */
+  .repertorio { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 12px; }
+  .pestanas-canciones { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pestana-cancion {
+    flex: none; display: inline-flex; align-items: center; max-width: 190px; min-width: 0;
+    background: var(--surface); border: 1px solid var(--surface-2); border-radius: 8px;
+    color: var(--parchment-dim); font-size: 13px; font-weight: 600;
+  }
+  .pestana-cancion.activa { background: var(--brass); border-color: var(--brass); color: var(--ink); }
+  .pestana-cancion .pc-nombre {
+    background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+    padding: 7px 4px 7px 10px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pestana-cancion .pc-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; opacity: 0.7; margin-right: 5px; }
+  .pestana-cancion .pc-cerrar {
+    background: none; border: 0; color: inherit; cursor: pointer; opacity: 0.6;
+    font-size: 15px; line-height: 1; padding: 7px 8px 7px 4px;
+  }
+  .pestana-cancion .pc-cerrar:hover { opacity: 1; }
+  .rep-btn { flex: none; font-size: 13px; padding: 7px 11px; }
+  #masCancion { font-size: 16px; padding: 5px 12px; }
+  .historial { margin-bottom: 12px; border: 1px solid var(--surface-2); border-radius: 10px; padding: 10px; background: var(--surface); }
+  .historial-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--parchment-dim); }
+  .historial ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+  .historial li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px solid var(--surface-2); }
+  .historial li:first-child { border-top: 0; }
+  .historial .h-nombre {
+    flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--parchment);
+    font: inherit; font-size: 14px; padding: 8px 4px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .historial .h-nombre:hover { color: var(--brass); }
+  .historial .h-abierta { font-size: 11px; color: var(--brass); font-family: 'IBM Plex Mono', monospace; flex: none; }
+  .historial .chip { flex: none; }
+  .historial-vacio { font-size: 13px; color: var(--parchment-dim); padding: 6px 4px; }
+  .pestana-cancion .pc-nombre { flex: 1; text-align: left; }
+  @media (max-width: 520px) {
+    .repertorio { flex-wrap: wrap; justify-content: flex-end; }
+    .pestanas-canciones { order: 2; flex-basis: 100%; }
+    .pestana-cancion { flex: 1 1 calc(50% - 3px); max-width: calc(50% - 3px); }
+    .pestana-cancion .pc-nombre { padding-top: 9px; padding-bottom: 9px; }
+  }
+  @media (min-width: 900px) { .pestana-cancion { max-width: 240px; } }
+
   .cancion { display: flex; align-items: center; gap: 12px; }
   .cancion-texto { flex: 1; min-width: 0; }
   .cancion-nombre { font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -925,8 +969,20 @@
   </dialog>
 
   <section class="panel">
+    <div class="repertorio" id="repertorio" hidden>
+      <div class="pestanas-canciones" id="pestanasCanciones" role="tablist" aria-label="Repertorio"></div>
+      <button class="chip rep-btn" id="masCancion" type="button" data-tip="tipMasCancion" aria-label="+">+</button>
+      <button class="chip rep-btn" id="verHistorial" type="button" data-tip="tipHistorial" data-i18n="historial">Historial</button>
+    </div>
+    <div class="historial" id="historial" hidden>
+      <div class="historial-cab">
+        <span data-i18n="historialTitulo">Canciones recientes</span>
+        <button class="chip" id="cerrarHistorial" type="button" aria-label="×">×</button>
+      </div>
+      <ul id="listaHistorial"></ul>
+    </div>
     <label class="abrir" id="zona">
-      <input type="file" id="archivo" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.mp4,.mov" hidden>
+      <input type="file" id="archivo" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.mp4,.mov" multiple hidden>
       <span class="abrir-titulo" data-i18n="abrir">Abrir canción</span>
       <span class="abrir-sub" data-i18n="abrirSub">o arrástrala aquí · mp3, m4a, wav, flac o video</span>
     </label>
@@ -944,7 +1000,7 @@
           </span>
         </div>
       </div>
-      <button class="boton" id="cambiar" type="button" data-i18n="cambiar">Cambiar</button>
+      <button class="boton" id="cambiar" type="button" data-i18n="cambiar" data-tip="tipCambiar">Cambiar</button>
     </div>
   </section>
 
@@ -1543,7 +1599,19 @@ const TEXTOS = {
     eyebrow: 'Herramientas para músicos',
     subtitulo: 'Baja la velocidad sin cambiar el tono. Para sacar canciones y estudiarlas a tu ritmo.',
     abrir: 'Abrir canción',
-    abrirSub: 'o arrástrala aquí · mp3, m4a, wav, flac o video',
+    abrirSub: 'o arrástrala aquí · mp3, m4a, wav, flac o video · puedes subir varias a la vez',
+    historial: 'Historial',
+    historialTitulo: 'Canciones recientes',
+    historialVacio: 'Todavía no has abierto canciones.',
+    hAqui: 'Abrir aquí',
+    hNueva: '+ Pestaña',
+    hAbierta: 'abierta',
+    hQuitar: 'Quitar del historial',
+    tipMasCancion: 'Abrir canciones en pestañas nuevas (puedes elegir varias a la vez) · [ y ] cambian de pestaña',
+    tipHistorial: 'Canciones que abriste antes',
+    tipCambiar: 'Cambiar la canción de esta pestaña',
+    noEncontrada: 'Ya no está guardada; ábrela de nuevo',
+    nCanciones: ' canciones abiertas',
     bpmOriginal: 'BPM original',
     cambiar: 'Cambiar',
     ondaVacia: 'Abre una canción para empezar',
@@ -1647,7 +1715,19 @@ const TEXTOS = {
     eyebrow: 'Tools for musicians',
     subtitulo: 'Slow songs down without changing the pitch. Learn them by ear, at your own pace.',
     abrir: 'Open a song',
-    abrirSub: 'or drop it here · mp3, m4a, wav, flac or video',
+    abrirSub: 'or drop it here · mp3, m4a, wav, flac or video · you can add several at once',
+    historial: 'History',
+    historialTitulo: 'Recent songs',
+    historialVacio: 'You have not opened any songs yet.',
+    hAqui: 'Open here',
+    hNueva: '+ Tab',
+    hAbierta: 'open',
+    hQuitar: 'Remove from history',
+    tipMasCancion: 'Open songs in new tabs (you can pick several at once) · [ and ] switch tabs',
+    tipHistorial: 'Songs you opened before',
+    tipCambiar: 'Change the song in this tab',
+    noEncontrada: 'Not saved anymore; open it again',
+    nCanciones: ' songs open',
     bpmOriginal: 'original BPM',
     cambiar: 'Change',
     ondaVacia: 'Open a song to get started',
@@ -1763,6 +1843,7 @@ function aplicarIdioma(nuevo) {
   actualizarTodo();
   if (typeof pintarTemas === 'function') { pintarTemas(); pintarCuerdas(); }
   if (typeof actualizarEntradaUI === 'function') actualizarEntradaUI();
+  if (!$('historial').hidden) pintarHistorial();
 }
 
 /* =====================================================================
@@ -2012,8 +2093,10 @@ document.addEventListener('visibilitychange', () => {
 /* =====================================================================
  * Cargar canción
  * ===================================================================== */
+let fichaCarga = 0;
 async function cargarArchivo(archivo, esUltima) {
-  if (!archivo) return;
+  if (!archivo) return false;
+  const ficha = ++fichaCarga;
   aviso(esUltima ? t('ultima') : t('cargando'));
   try {
     await asegurarAudio();
@@ -2023,6 +2106,8 @@ async function cargarArchivo(archivo, esUltima) {
       const p = actx.decodeAudioData(datos, res, rej);
       if (p && p.then) p.then(res, rej);
     });
+    if (ficha !== fichaCarga) return false; // ya se pidió otra canción mientras esta cargaba
+    guardarCancionYa();
     const nc = Math.min(2, buf.numberOfChannels);
     const canales = [];
     for (let c = 0; c < nc; c++) canales.push(buf.getChannelData(c).slice());
@@ -2088,14 +2173,22 @@ async function cargarArchivo(archivo, esUltima) {
     } else if (entrada.inicio == null) {
       setTimeout(() => autoEntrada(true), 30);
     }
-    if (!esUltima) guardarUltima(archivo);
+    return true;
   } catch (e) {
     console.error(e);
-    aviso(t('errorCarga'));
+    if (ficha === fichaCarga) aviso(t('errorCarga'));
+    return false;
   }
 }
 
 let guardarTimer = null;
+// Guarda de una vez lo pendiente (antes de cambiar de canción)
+function guardarCancionYa() {
+  if (!guardarTimer || !cancion) return;
+  clearTimeout(guardarTimer);
+  guardarTimer = null;
+  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos });
+}
 function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
@@ -2128,6 +2221,285 @@ async function leerUltima() {
       r.onerror = () => res(null);
     });
   } catch (e) { return null; }
+}
+
+/* =====================================================================
+ * Repertorio: varias canciones en pestañas + historial
+ * Cada archivo se guarda una sola vez en IndexedDB ('f:' + id);
+ * las pestañas y el historial solo guardan el id.
+ * ===================================================================== */
+const MAX_HISTORIAL = 30;
+let pestanas = leerPref('pestanas', []);          // [{ id, nombre, pos }]
+let pestanaActiva = leerPref('pestanaActiva', null);
+let historial = leerPref('historial', []);        // [{ id, nombre }]
+let modoAbrir = 'nueva';                          // 'nueva' (+) o 'cambiar' (esta pestaña)
+
+const idArchivo = (f) => (f.name || 'Canción') + '|' + (f.size || 0);
+const sinExt = (n) => String(n || '').replace(/\.[^.]+$/, '');
+
+async function dbPoner(clave, valor) {
+  try {
+    const db = await abrirDB();
+    await new Promise((res) => {
+      const tx = db.transaction('archivos', 'readwrite');
+      tx.objectStore('archivos').put(valor, clave);
+      tx.oncomplete = res; tx.onerror = res; tx.onabort = res;
+    });
+  } catch (e) {}
+}
+async function dbLeer(clave) {
+  try {
+    const db = await abrirDB();
+    return await new Promise((res) => {
+      const r = db.transaction('archivos').objectStore('archivos').get(clave);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+async function dbBorrar(clave) {
+  try {
+    const db = await abrirDB();
+    db.transaction('archivos', 'readwrite').objectStore('archivos').delete(clave);
+  } catch (e) {}
+}
+async function leerArchivoGuardado(id) {
+  const r = await dbLeer('f:' + id);
+  if (!r || !r.blob) return null;
+  return r.blob instanceof File ? r.blob : new File([r.blob], r.nombre || 'Canción');
+}
+
+function guardarRepertorio() {
+  guardarPref('pestanas', pestanas);
+  guardarPref('pestanaActiva', pestanaActiva);
+  guardarPref('historial', historial);
+}
+function anotarPosicion() {
+  const p = pestanas.find((x) => x.id === pestanaActiva);
+  if (p && cancion) { p.pos = pos / cancion.sr; guardarPref('pestanas', pestanas); }
+}
+function alHistorial(id, nombre) {
+  historial = [{ id, nombre }].concat(historial.filter((h) => h.id !== id));
+  const sobran = historial.slice(MAX_HISTORIAL);
+  historial = historial.slice(0, MAX_HISTORIAL);
+  sobran.forEach((h) => { if (!pestanas.some((p) => p.id === h.id)) dbBorrar('f:' + h.id); });
+}
+
+// Abre uno o varios archivos. 'nueva': cada uno en su pestaña; 'cambiar': el primero reemplaza esta pestaña.
+async function abrirArchivos(lista, modo) {
+  const archivos = Array.from(lista || []).filter((f) => f && !esPartitura(f));
+  if (!archivos.length) return;
+  let primero = null;
+  // las nuevas entran justo después de la pestaña actual, en el orden en que llegaron
+  let ins = pestanas.findIndex((x) => x.id === pestanaActiva) + 1 || pestanas.length;
+  for (let i = 0; i < archivos.length; i++) {
+    const f = archivos[i];
+    const id = idArchivo(f);
+    await dbPoner('f:' + id, { nombre: f.name, blob: f });
+    alHistorial(id, f.name);
+    const yaAbierta = pestanas.find((p) => p.id === id);
+    if (i === 0 && modo === 'cambiar' && pestanaActiva && !yaAbierta) {
+      const p = pestanas.find((x) => x.id === pestanaActiva);
+      if (p) { p.id = id; p.nombre = f.name; p.pos = 0; pestanaActiva = id; }
+      else pestanas.push({ id, nombre: f.name, pos: 0 });
+    } else if (!yaAbierta) {
+      pestanas.splice(Math.min(ins, pestanas.length), 0, { id, nombre: f.name, pos: 0 });
+      ins++;
+    }
+    if (!primero) primero = id;
+  }
+  guardarRepertorio();
+  if (archivos.length > 1) aviso(archivos.length + t('nCanciones'));
+  await irPestana(primero, archivos.find((f) => idArchivo(f) === primero));
+}
+
+async function irPestana(id, archivoYa) {
+  const p = pestanas.find((x) => x.id === id);
+  if (!p) return;
+  if (cancion && pestanaActiva !== id) anotarPosicion();
+  pestanaActiva = id;
+  guardarPref('pestanaActiva', id);
+  pintarPestanas();
+  const archivo = archivoYa || await leerArchivoGuardado(id);
+  if (pestanaActiva !== id) return;
+  if (!archivo) { aviso(t('noEncontrada')); return; }
+  const ok = await cargarArchivo(archivo);
+  if (!ok || pestanaActiva !== id) return;
+  alHistorial(id, p.nombre);
+  guardarPref('historial', historial);
+  if (p.pos && cancion && p.pos < cancion.dur - 1) irA(Math.round(p.pos * cancion.sr));
+  pintarHistorial();
+}
+
+function cerrarPestana(id) {
+  const i = pestanas.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  if (id === pestanaActiva) anotarPosicion();
+  pestanas.splice(i, 1);
+  if (!historial.some((h) => h.id === id)) dbBorrar('f:' + id);
+  if (id === pestanaActiva) {
+    const sig = pestanas[Math.min(i, pestanas.length - 1)];
+    if (sig) { guardarRepertorio(); irPestana(sig.id); return; }
+    pestanaActiva = null;
+    vaciarCancion();
+  }
+  guardarRepertorio();
+  pintarPestanas();
+}
+
+// Sin canciones abiertas: vuelve a la pantalla de "Abrir canción"
+function vaciarCancion() {
+  fichaCarga++;
+  if (sonando) pausar();
+  guardarCancionYa();
+  cancion = null;
+  $('zona').hidden = false;
+  $('infoCancion').hidden = true;
+  $('ondaVacia').hidden = false;
+  $('play').disabled = true;
+  $('exportar').disabled = true;
+  baseSucia = true;
+}
+
+function pasarPestana(dir) {
+  if (pestanas.length < 2) return;
+  const i = pestanas.findIndex((x) => x.id === pestanaActiva);
+  const sig = pestanas[(i + dir + pestanas.length) % pestanas.length];
+  irPestana(sig.id);
+}
+
+function pintarPestanas() {
+  const hay = pestanas.length > 0 || historial.length > 0;
+  $('repertorio').hidden = !hay;
+  const caja = $('pestanasCanciones');
+  caja.innerHTML = '';
+  pestanas.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'pestana-cancion' + (p.id === pestanaActiva ? ' activa' : '');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pc-nombre';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', p.id === pestanaActiva ? 'true' : 'false');
+    b.title = sinExt(p.nombre);
+    const n = document.createElement('span');
+    n.className = 'pc-num';
+    n.textContent = i + 1;
+    b.append(n, document.createTextNode(sinExt(p.nombre)));
+    b.addEventListener('click', () => { if (p.id !== pestanaActiva || !cancion) irPestana(p.id); });
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'pc-cerrar';
+    x.textContent = '×';
+    x.setAttribute('aria-label', '× ' + sinExt(p.nombre));
+    x.addEventListener('click', () => cerrarPestana(p.id));
+    el.append(b, x);
+    caja.appendChild(el);
+  });
+}
+
+function pintarHistorial() {
+  const ul = $('listaHistorial');
+  ul.innerHTML = '';
+  if (!historial.length) {
+    const li = document.createElement('li');
+    li.className = 'historial-vacio';
+    li.textContent = t('historialVacio');
+    ul.appendChild(li);
+    return;
+  }
+  historial.forEach((h) => {
+    const li = document.createElement('li');
+    const abierta = pestanas.some((p) => p.id === h.id);
+    const nom = document.createElement('button');
+    nom.type = 'button';
+    nom.className = 'h-nombre';
+    nom.textContent = sinExt(h.nombre);
+    nom.title = t('hAqui');
+    nom.addEventListener('click', () => abrirDelHistorial(h, 'cambiar'));
+    li.appendChild(nom);
+    if (abierta) {
+      const m = document.createElement('span');
+      m.className = 'h-abierta';
+      m.textContent = '● ' + t('hAbierta');
+      li.appendChild(m);
+    } else {
+      const nueva = document.createElement('button');
+      nueva.type = 'button';
+      nueva.className = 'chip';
+      nueva.textContent = t('hNueva');
+      nueva.addEventListener('click', () => abrirDelHistorial(h, 'nueva'));
+      li.appendChild(nueva);
+    }
+    const q = document.createElement('button');
+    q.type = 'button';
+    q.className = 'chip';
+    q.textContent = '×';
+    q.title = t('hQuitar');
+    q.setAttribute('aria-label', t('hQuitar'));
+    q.addEventListener('click', () => {
+      historial = historial.filter((x) => x.id !== h.id);
+      if (!pestanas.some((p) => p.id === h.id)) dbBorrar('f:' + h.id);
+      guardarPref('historial', historial);
+      pintarHistorial();
+      pintarPestanas();
+    });
+    li.appendChild(q);
+    ul.appendChild(li);
+  });
+}
+
+async function abrirDelHistorial(h, modo) {
+  if (pestanas.some((p) => p.id === h.id)) { irPestana(h.id); return; }
+  const archivo = await leerArchivoGuardado(h.id);
+  if (!archivo) {
+    aviso(t('noEncontrada'));
+    historial = historial.filter((x) => x.id !== h.id);
+    guardarPref('historial', historial);
+    pintarHistorial();
+    return;
+  }
+  if (modo === 'cambiar' && pestanaActiva) {
+    const p = pestanas.find((x) => x.id === pestanaActiva);
+    anotarPosicion();
+    const viejo = p.id;
+    p.id = h.id; p.nombre = h.nombre; p.pos = 0;
+    pestanaActiva = h.id;
+    if (!historial.some((x) => x.id === viejo)) dbBorrar('f:' + viejo);
+  } else {
+    const i0 = pestanas.findIndex((x) => x.id === pestanaActiva);
+    pestanas.splice(i0 < 0 ? pestanas.length : i0 + 1, 0, { id: h.id, nombre: h.nombre, pos: 0 });
+  }
+  guardarRepertorio();
+  irPestana(h.id, archivo);
+}
+
+function alternarHistorial(mostrar) {
+  const el = $('historial');
+  el.hidden = mostrar === undefined ? !el.hidden : !mostrar;
+  $('verHistorial').classList.toggle('active', !el.hidden);
+  if (!el.hidden) pintarHistorial();
+}
+
+// Al abrir la app: vuelve a las pestañas que tenías (o pasa la "última canción" vieja a una pestaña)
+async function iniciarRepertorio() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if (!pestanas.length) {
+    const u = await leerUltima();
+    if (u && u.blob) {
+      const archivo = u.blob instanceof File ? u.blob : new File([u.blob], u.nombre || 'Canción');
+      const id = idArchivo(archivo);
+      await dbPoner('f:' + id, { nombre: archivo.name, blob: archivo });
+      pestanas = [{ id, nombre: archivo.name, pos: 0 }];
+      pestanaActiva = id;
+      if (!historial.some((h) => h.id === id)) historial.unshift({ id, nombre: archivo.name });
+      guardarRepertorio();
+      dbBorrar('ultima');
+    }
+  }
+  if (pestanas.length && !pestanas.some((p) => p.id === pestanaActiva)) pestanaActiva = pestanas[0].id;
+  pintarPestanas();
+  if (pestanaActiva && !cancion) irPestana(pestanaActiva);
 }
 
 /* =====================================================================
@@ -3297,15 +3669,23 @@ function ponerReferencia(hz) {
 /* =====================================================================
  * Eventos
  * ===================================================================== */
-$('archivo').addEventListener('change', (e) => { cargarArchivo(e.target.files[0]); e.target.value = ''; });
-$('cambiar').addEventListener('click', () => $('archivo').click());
+$('archivo').addEventListener('change', (e) => { abrirArchivos(e.target.files, modoAbrir); e.target.value = ''; modoAbrir = 'nueva'; });
+$('zona').addEventListener('click', () => { modoAbrir = 'nueva'; });
+$('cambiar').addEventListener('click', () => { modoAbrir = 'cambiar'; $('archivo').click(); });
+$('masCancion').addEventListener('click', () => { modoAbrir = 'nueva'; $('archivo').click(); });
+$('verHistorial').addEventListener('click', () => alternarHistorial());
+$('cerrarHistorial').addEventListener('click', () => alternarHistorial(false));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { anotarPosicion(); guardarCancionYa(); } });
+window.addEventListener('pagehide', () => { anotarPosicion(); guardarCancionYa(); });
 
 ['dragenter', 'dragover'].forEach((tipo) => document.addEventListener(tipo, (e) => { e.preventDefault(); $('zona').classList.add('encima'); }));
 ['dragleave', 'drop'].forEach((tipo) => document.addEventListener(tipo, (e) => { e.preventDefault(); $('zona').classList.remove('encima'); }));
 document.addEventListener('drop', (e) => {
-  const f = e.dataTransfer && e.dataTransfer.files[0];
-  if (!f) return;
-  if (esPartitura(f)) cargarPartitura(f); else cargarArchivo(f);
+  const fs = e.dataTransfer && e.dataTransfer.files;
+  if (!fs || !fs.length) return;
+  const part = Array.from(fs).find(esPartitura);
+  if (part) cargarPartitura(part);
+  abrirArchivos(fs, 'nueva');
 });
 
 $('play').addEventListener('click', alternar);
@@ -3406,6 +3786,8 @@ document.addEventListener('keydown', (e) => {
   const k = e.key;
   if (k === ' ') { e.preventDefault(); alternar(); }
   else if ((k === 'p' || k === 'P') && !cancion) alternarPartitura();
+  else if (k === '[') pasarPestana(-1);
+  else if (k === ']') pasarPestana(1);
   else if (!cancion) return;
   else if (k === 'ArrowLeft') { e.preventDefault(); irA(pos - cancion.sr * (e.shiftKey ? 1 : 5)); }
   else if (k === 'ArrowRight') { e.preventDefault(); irA(pos + cancion.sr * (e.shiftKey ? 1 : 5)); }
@@ -4422,12 +4804,7 @@ $('zoomMenos').addEventListener('click', () => cambiarZoom(-1));
   if (tab) tab.click();
 
   iniciarPartitura();
-  leerUltima().then((u) => {
-    if (u && u.blob && !cancion) {
-      const archivo = u.blob instanceof File ? u.blob : new File([u.blob], u.nombre || 'Canción');
-      cargarArchivo(archivo, true);
-    }
-  });
+  iniciarRepertorio();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
