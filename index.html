@@ -29,6 +29,7 @@
     --verdigris: #b8871f;
     --rust: #93583a;
     --focus: #c99a2e;
+    --clave: #e39a12; /* dorado de la clave 2-3 / 3-2: igual en todas las paletas */
     --corte: #2fa8e0; /* celeste de los cortes: igual en todas las paletas, para que no se confunda con el loop */
   }
 
@@ -652,6 +653,26 @@
 
 
 
+
+  /* ---- Clave 2-3 / 3-2 ---- */
+  .clave-fila { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -4px 0 10px; }
+  .clave-titulo { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--parchment-dim); }
+  .clave-botones { display: flex; border: 1px solid var(--clave); border-radius: 8px; overflow: hidden; }
+  .clave-botones button {
+    background: transparent;
+    border: 0;
+    color: var(--clave);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .clave-botones button + button { border-left: 1px solid var(--clave); }
+  .clave-botones button[aria-pressed="true"] { background: var(--clave); color: #fff; }
+  #claveQuitar { color: var(--clave); border-color: var(--clave); }
+  @media (min-width: 900px) and (hover: hover) { .clave-botones button { font-size: 16px; padding: 7px 16px; } }
+
   /* ---- Cortes marcados en la onda ---- */
   .tiempos-medio { display: flex; gap: 6px; }
   .tiempos-medio #zoomMenos, .tiempos-medio #zoomMas { min-width: 30px; }
@@ -874,6 +895,14 @@
   </section>
 
   <section class="panel">
+    <div class="clave-fila">
+      <span class="clave-titulo" data-i18n="clave">Clave</span>
+      <div class="clave-botones" id="claveBotones">
+        <button type="button" data-clave="2-3" aria-pressed="false" data-tip="tipClave">2-3</button>
+        <button type="button" data-clave="3-2" aria-pressed="false" data-tip="tipClave">3-2</button>
+      </div>
+      <button class="chip" type="button" id="claveQuitar" data-tip="tipClaveQuitar" data-i18n-aria="claveQuitar" aria-label="Quitar este cambio de clave" hidden>✕</button>
+    </div>
     <div class="onda-wrap">
       <canvas id="onda"></canvas>
       <div class="onda-vacia" id="ondaVacia" data-i18n="ondaVacia">Abre una canción para empezar</div>
@@ -1479,6 +1508,10 @@ const TEXTOS = {
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
+    clave: 'Clave', claveQuitar: 'Quitar este cambio de clave',
+    tipClave: 'La clave del tema. Si cambia a mitad del tema, ve a ese punto y toca la otra: queda marcado ahí',
+    tipClaveQuitar: 'Quitar el cambio de clave donde estás',
+    claveTema: 'Clave {c} en todo el tema', claveCambio: 'Cambia a {c} aquí', claveQuitada: 'Cambio de clave quitado',
     alejarMas: 'Alejar', acercarMas: 'Acercar más', zoomSeg: 'Zoom: {n} s en pantalla', zoomTodo: 'Ver toda la canción',
     tipZoomMenos: 'Ver más canción en la onda · tecla [−]', tipZoomMas: 'Acercar más la onda · tecla [+]',
     soloInicio: 'Contar solo al principio', soloInicioNota: 'Si pausas y sigues en otro punto (o en el loop), arranca sin cuenta.',
@@ -1567,6 +1600,10 @@ const TEXTOS = {
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
+    clave: 'Clave', claveQuitar: 'Remove this clave change',
+    tipClave: 'The song’s clave. If it switches mid-song, go to that spot and tap the other one: it gets marked there',
+    tipClaveQuitar: 'Remove the clave change you’re in',
+    claveTema: 'Clave {c} for the whole song', claveCambio: 'Switches to {c} here', claveQuitada: 'Clave change removed',
     alejarMas: 'Zoom out', acercarMas: 'Zoom in more', zoomSeg: 'Zoom: {n} s on screen', zoomTodo: 'Whole song',
     tipZoomMenos: 'Show more of the song · [−] key', tipZoomMas: 'Zoom in closer · [+] key',
     soloInicio: 'Count only at the start', soloInicioNota: 'If you pause and go on from somewhere else (or in the loop), it starts with no count.',
@@ -1655,7 +1692,8 @@ function pulsosCuenta(conEntrada) {
 }
 let secciones = [];
 let cortes = [];          // [{ a, b }] en muestras, guardados por canción
-let corteAbierto = null;  // dónde empezó el corte que estás marcando
+let corteAbierto = null;
+let claves = [];          // [{ s, v }]: desde la muestra s el tema va en clave v ('2-3' o '3-2')  // dónde empezó el corte que estás marcando
 const BANDAS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const PRESETS_EQ = {
   pPlano: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -1888,6 +1926,7 @@ async function cargarArchivo(archivo, esUltima) {
     const guardado = leerPref('cancion:' + cancion.clave, null);
     secciones = (guardado && guardado.secciones) || [];
     cortes = (guardado && guardado.cortes) || [];
+    claves = (guardado && guardado.claves) || [];
     corteAbierto = null;
     tempo = guardado && guardado.tempo ? guardado.tempo : 1;
     semis = (guardado && guardado.semis) || 0;
@@ -1939,7 +1978,7 @@ function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => {
-    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes });
+    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves });
   }, 300);
 }
 
@@ -2063,7 +2102,7 @@ let col = {};
 function leerColores() {
   const css = getComputedStyle(document.documentElement);
   const v = (n) => css.getPropertyValue('--' + n).trim();
-  col = { dim: v('parchment-dim'), brass: v('brass'), ember: v('ember'), surface: v('surface'), parchment: v('parchment'), corte: v('corte') || '#2fa8e0' };
+  col = { clave: v('clave') || '#e39a12', dim: v('parchment-dim'), brass: v('brass'), ember: v('ember'), surface: v('surface'), parchment: v('parchment'), corte: v('corte') || '#2fa8e0' };
   baseSucia = true;
   if (typeof dibujarCurva === 'function') dibujarCurva();
 }
@@ -2186,6 +2225,7 @@ function cuadro() {
 
   pintarMarcasDecimos(W, H, dpr);
   pintarCortesBordes(W, H, dpr);
+  pintarClaves(W, H, dpr);
   avisarCorte();
 
   g2.fillStyle = col.parchment;
@@ -3134,7 +3174,15 @@ document.addEventListener('drop', (e) => {
 });
 
 $('play').addEventListener('click', alternar);
-$('inicio').addEventListener('click', () => irA(loop.on ? loop.a : 0));
+// Volver al principio del tema: con la cuenta prendida, arranca de una vez contando
+function volverAlPrincipio() {
+  if (!cancion) return;
+  if (!cuentaOn) { irA(0); return; }
+  if (sonando) pausar();
+  irA(0);
+  tocar();
+}
+$('inicio').addEventListener('click', () => (loop.on ? irA(loop.a) : volverAlPrincipio()));
 $('atras').addEventListener('click', () => cancion && irA(pos - cancion.sr * 5));
 $('adelante').addEventListener('click', () => cancion && irA(pos + cancion.sr * 5));
 $('btnLoop').addEventListener('click', () => alternarLoop());
@@ -3234,11 +3282,12 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'c' || k === 'C') marcarCorte();
   else if (k === 't' || k === 'T') tap();
   else if (k === 'p' || k === 'P') alternarPartitura();
-  else if (k === 'Home') irA(loop.on ? loop.a : 0);
+  else if (k === 'Home') { if (loop.on) irA(loop.a); else volverAlPrincipio(); }
   else if (/^[0-9]$/.test(k) && !e.shiftKey) {
     // 0 = inicio; 1-9 = 10 %…90 % de la canción, en partes iguales (como en YOTENGO)
     e.preventDefault();
-    irA(Math.round(cancion.len * (+k) / 10));
+    if (k === '0') volverAlPrincipio();
+    else irA(Math.round(cancion.len * (+k) / 10));
   }
 });
 
@@ -3834,6 +3883,82 @@ function avisarCorte() {
   el.classList.toggle('dentro', dentro);
 }
 $('btnCorte').addEventListener('click', marcarCorte);
+
+/* =====================================================================
+ * Clave 2-3 / 3-2: para ver de un vistazo en qué clave va el tema.
+ * La primera vez que tocas un botón queda para todo el tema; si después,
+ * a mitad del tema, tocas la otra, se marca el cambio en ese punto.
+ * ✕ quita el cambio en el que estás.
+ * ===================================================================== */
+function claveEn(muestra) {
+  let v = null, i = -1;
+  claves.forEach((c, j) => { if (c.s <= muestra) { v = c.v; i = j; } });
+  return { v, i };
+}
+function ordenarClaves() {
+  claves.sort((a, b) => a.s - b.s);
+  if (claves.length) claves[0].s = 0;
+  claves = claves.filter((c, i) => i === 0 || c.v !== claves[i - 1].v);
+}
+function ponerClave(v) {
+  if (!cancion) return;
+  const actual = claveEn(pos);
+  if (!claves.length || pos < cancion.sr * 1) {
+    if (claves.length) claves[0].v = v; else claves.push({ s: 0, v });
+    aviso(t('claveTema').replace('{c}', v));
+  } else if (actual.v === v) {
+    return;
+  } else {
+    const cerca = claves.findIndex((c) => Math.abs(c.s - pos) < cancion.sr * 0.5);
+    if (cerca > 0) claves[cerca].v = v; else claves.push({ s: pos, v });
+    aviso(t('claveCambio').replace('{c}', v));
+  }
+  ordenarClaves();
+  guardarCancion();
+  claveVista = '';
+}
+function quitarCambioClave() {
+  const { i } = claveEn(pos);
+  if (i <= 0) return;
+  claves.splice(i, 1);
+  ordenarClaves();
+  guardarCancion();
+  claveVista = '';
+  aviso(t('claveQuitada'));
+}
+let claveVista = '';
+function pintarClaves(W, H, dpr) {
+  // Botones: se ilumina la clave de donde va sonando
+  const { v, i } = claveEn(pos);
+  const clave = v + '|' + i + '|' + claves.length;
+  if (clave !== claveVista) {
+    claveVista = clave;
+    document.querySelectorAll('#claveBotones button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.clave === v ? 'true' : 'false'));
+    $('claveQuitar').hidden = i <= 0;
+  }
+  if (!claves.length) return;
+  // Onda: una raya dorada y la etiqueta en cada cambio (y al principio)
+  g2.font = `700 ${11 * dpr}px "IBM Plex Mono", monospace`;
+  g2.textBaseline = 'top';
+  const th = 16 * dpr, y = 18 * dpr, tw = 30 * dpr;
+  claves.forEach((c) => {
+    const x = Math.round(aX(c.s));
+    if (x < -tw || x > W) return;
+    g2.fillStyle = col.clave;
+    if (c.s > 0) {
+      g2.globalAlpha = 0.9;
+      g2.fillRect(x - dpr, 0, 2 * dpr, H);
+    }
+    g2.globalAlpha = 1;
+    const lx = Math.max(0, Math.min(W - tw, x));
+    g2.fillRect(lx, y, tw, th);
+    g2.fillStyle = '#fff';
+    g2.fillText(c.v, lx + 4 * dpr, y + 2.5 * dpr);
+  });
+}
+document.querySelectorAll('#claveBotones button').forEach((b) => b.addEventListener('click', () => ponerClave(b.dataset.clave)));
+$('claveQuitar').addEventListener('click', quitarCambioClave);
+
 
 // Zoom − / +: cuántos segundos de canción caben en la onda (se recuerda)
 function cambiarZoom(dir) {
