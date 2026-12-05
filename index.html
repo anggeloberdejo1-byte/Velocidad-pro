@@ -648,6 +648,50 @@
     .part-asa::before { width: 5px; height: 44px; }
   }
 
+
+  /* ---- Globo con el atajo de teclado (al dejar el cursor encima) ---- */
+  .globo {
+    position: fixed;
+    z-index: 30;
+    max-width: 280px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--parchment);
+    color: var(--surface);
+    font-size: 12.5px;
+    line-height: 1.35;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .globo.visible { opacity: 1; transform: translateY(0); }
+  .globo kbd {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--surface) 45%, transparent);
+    margin: 0 1px;
+    background: color-mix(in srgb, var(--surface) 15%, transparent);
+    color: inherit;
+  }
+
+  /* En la compu: onda y controles más grandes (en el celular quedan igual) */
+  @media (min-width: 900px) and (hover: hover) {
+    body:not(.con-partitura) .tool { max-width: 1120px; }
+    #onda { height: 250px; }
+    .tiempos .mono { font-size: 16px; }
+    .tiempos .chip { font-size: 14px; padding: 7px 14px; }
+    .transporte { grid-template-columns: 64px 84px 1fr 84px 100px; gap: 10px; }
+    .tbtn { min-height: 66px; font-size: 16px; border-radius: 12px; }
+    .tbtn svg { width: 24px; height: 24px; }
+    .transport { font-size: 20px; border-radius: 12px; }
+    .transport svg { width: 24px; height: 24px; }
+  }
+
   @media (max-width: 520px) {
     .tool { padding: 20px 14px 32px; }
     h1 { font-size: 38px; }
@@ -705,7 +749,7 @@
         <p class="subtitle" data-i18n="subtitulo">Baja la velocidad sin cambiar el tono. Para sacar canciones y estudiarlas a tu ritmo.</p>
       </div>
       <div class="botones-cabeza">
-      <button class="engrane" id="btnPartitura" type="button" aria-pressed="false" data-i18n-aria="partitura" aria-label="Partitura">
+      <button class="engrane" id="btnPartitura" type="button" data-tip="tipPartitura" aria-pressed="false" data-i18n-aria="partitura" aria-label="Partitura">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="10" cy="17" r="1.6"/><path d="M11.6 17v-6l3.4-1"/></svg>
       </button>
       <button class="engrane" id="abrirAjustes" type="button" data-i18n-aria="ajustes" aria-label="Ajustes">
@@ -758,7 +802,7 @@
           <span class="bpm-grupo">
             <button class="chip" id="bpmMitad" type="button" aria-label="BPM ÷2">½</button>
             <button class="chip" id="bpmDoble" type="button" aria-label="BPM ×2">×2</button>
-            <button class="chip" id="tap" type="button">Tap</button>
+            <button class="chip" id="tap" type="button" data-tip="tipTap">Tap</button>
           </span>
         </div>
       </div>
@@ -773,21 +817,21 @@
     </div>
     <div class="tiempos">
       <span class="mono" id="tActual">0:00.0</span>
-      <button class="chip" id="zoom" type="button" data-i18n="acercar">Acercar</button>
+      <button class="chip" id="zoom" type="button" data-tip="tipZoom" data-i18n="acercar">Acercar</button>
       <span class="mono" id="tTotal">0:00</span>
     </div>
     <div class="transporte">
-      <button class="tbtn" id="inicio" type="button" aria-label="Inicio">
+      <button class="tbtn" id="inicio" type="button" data-tip="tipInicio" aria-label="Inicio">
         <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M19 5.5v13a1 1 0 0 1-1.5.86l-9.5-6.5a1 1 0 0 1 0-1.72l9.5-6.5A1 1 0 0 1 19 5.5z"/></svg>
       </button>
-      <button class="tbtn" id="atras" type="button">−5s</button>
-      <button class="transport" id="play" type="button" disabled>
+      <button class="tbtn" id="atras" type="button" data-tip="tipAtras">−5s</button>
+      <button class="transport" id="play" type="button" data-tip="tipPlay" disabled>
         <svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.53.85l11.4-7.2a1 1 0 0 0 0-1.7L8.53 3.95A1 1 0 0 0 7 4.8z"/></svg>
         <svg id="icoPausa" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
         <span id="playTexto" data-i18n="tocar">Tocar</span>
       </button>
-      <button class="tbtn" id="adelante" type="button">+5s</button>
-      <button class="tbtn" id="btnLoop" type="button" aria-pressed="false">
+      <button class="tbtn" id="adelante" type="button" data-tip="tipAdelante">+5s</button>
+      <button class="tbtn" id="btnLoop" type="button" data-tip="tipLoop" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>
         A–B
       </button>
@@ -810,9 +854,9 @@
         <span class="tempo-value"><span id="tempoValor">100</span><span class="unit">%</span> <span class="unit" id="tempoBpm"></span></span>
       </div>
       <div class="tempo-slider-row">
-        <button class="tempo-step" id="tempoMenos" type="button" aria-label="−1%">−</button>
+        <button class="tempo-step" id="tempoMenos" type="button" data-tip="tipMenos" aria-label="−1%">−</button>
         <input type="range" id="tempo" min="25" max="200" step="1" value="100" aria-label="Velocidad">
-        <button class="tempo-step" id="tempoMas" type="button" aria-label="+1%">+</button>
+        <button class="tempo-step" id="tempoMas" type="button" data-tip="tipMas" aria-label="+1%">+</button>
       </div>
       <div class="presets" id="presets"></div>
       <div class="fila" style="margin-top:14px">
@@ -854,7 +898,7 @@
         <div class="ab-cabeza"><span class="ab-letra">A</span><span class="mono" id="tA">0:00.0</span></div>
         <div class="ab-botones">
           <button class="chip" type="button" data-nudge="a,-1">−</button>
-          <button class="chip" type="button" id="marcarA" data-i18n="aqui">Aquí</button>
+          <button class="chip" type="button" id="marcarA" data-tip="tipA" data-i18n="aqui">Aquí</button>
           <button class="chip" type="button" data-nudge="a,1">+</button>
         </div>
       </div>
@@ -862,14 +906,14 @@
         <div class="ab-cabeza"><span class="ab-letra">B</span><span class="mono" id="tB">0:00.0</span></div>
         <div class="ab-botones">
           <button class="chip" type="button" data-nudge="b,-1">−</button>
-          <button class="chip" type="button" id="marcarB" data-i18n="aqui">Aquí</button>
+          <button class="chip" type="button" id="marcarB" data-tip="tipB" data-i18n="aqui">Aquí</button>
           <button class="chip" type="button" data-nudge="b,1">+</button>
         </div>
       </div>
     </div>
     <p class="nota" data-i18n="loopNota">Arrastra sobre la onda para marcar un loop, o toca «Aquí» mientras suena. Los botones − y + mueven el punto 50 ms.</p>
 
-    <label class="switch" style="margin-top:12px">
+    <label class="switch" data-tip="tipLoop" style="margin-top:12px">
       <span data-i18n="repetir">Repetir A–B</span>
       <input type="checkbox" id="loopOn">
     </label>
@@ -987,10 +1031,12 @@
 
   <p class="atajos">
     <kbd>Espacio</kbd> <span data-i18n="atajoPlay">tocar/pausar</span> ·
-    <kbd>←</kbd><kbd>→</kbd> 5 s ·
+    <kbd>←</kbd><kbd>→</kbd> 5 s · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 s ·
     <kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="atajoVel">velocidad</span> ·
     <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
-    <kbd>L</kbd> loop ·
+    <kbd>L</kbd> <span data-i18n="atajoLoop">poner/quitar loop</span> ·
+    <kbd>Z</kbd> <span data-i18n="acercar">Acercar</span> ·
+    <kbd>T</kbd> Tap ·
     <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span> ·
     <kbd>P</kbd> <span data-i18n="atajoPartitura">partitura</span>
   </p>
@@ -1004,6 +1050,7 @@
 </main>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<div class="globo" id="globo" aria-hidden="true"></div>
 
 <script>
 /* =====================================================================
@@ -1317,6 +1364,19 @@ const TEXTOS = {
     tamanoPart: 'Cambiar tamaño de la partitura', paginas: 'pág.', cargandoPartitura: 'Abriendo partitura…',
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
+    atajoLoop: 'poner/quitar loop',
+    tipPlay: 'Tocar / pausar · tecla [Espacio]',
+    tipInicio: 'Volver al inicio (al punto A si el loop está activo) · tecla [Inicio] (en Mac: [fn]+[←])',
+    tipAtras: 'Atrás 5 s · tecla [←]   ·   [Shift]+[←] = 1 s',
+    tipAdelante: 'Adelante 5 s · tecla [→]   ·   [Shift]+[→] = 1 s',
+    tipLoop: 'Poner o quitar el loop A–B (quitado, la canción sigue de largo) · tecla [L]',
+    tipZoom: 'Acercar / ver toda la onda · tecla [Z]',
+    tipTap: 'Toca al pulso para medir el BPM · tecla [T]',
+    tipMenos: 'Baja 1 % · la tecla [↓] baja 5 %',
+    tipMas: 'Sube 1 % · la tecla [↑] sube 5 %',
+    tipA: 'Pone A donde va sonando · tecla [A]',
+    tipB: 'Pone B donde va sonando y empieza a repetir · tecla [B]',
+    tipPartitura: 'Mostrar u ocultar la partitura · tecla [P]',
   },
   en: {
     eyebrow: 'Tools for musicians',
@@ -1376,6 +1436,19 @@ const TEXTOS = {
     tamanoPart: 'Resize the sheet music', paginas: 'p.', cargandoPartitura: 'Opening sheet music…',
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
+    atajoLoop: 'loop on/off',
+    tipPlay: 'Play / pause · [Space] key',
+    tipInicio: 'Back to the start (to point A when the loop is on) · [Home] key (on Mac: [fn]+[←])',
+    tipAtras: 'Back 5 s · [←] key   ·   [Shift]+[←] = 1 s',
+    tipAdelante: 'Forward 5 s · [→] key   ·   [Shift]+[→] = 1 s',
+    tipLoop: 'Turn the A–B loop on or off (off, the song keeps going) · [L] key',
+    tipZoom: 'Zoom in / see the whole wave · [Z] key',
+    tipTap: 'Tap along to measure the BPM · [T] key',
+    tipMenos: 'Down 1 % · the [↓] key goes down 5 %',
+    tipMas: 'Up 1 % · the [↑] key goes up 5 %',
+    tipA: 'Sets A where the song is playing · [A] key',
+    tipB: 'Sets B where the song is playing and starts looping · [B] key',
+    tipPartitura: 'Show or hide the sheet music · [P] key',
   }
 };
 
@@ -2797,13 +2870,15 @@ document.addEventListener('keydown', (e) => {
   if (k === ' ') { e.preventDefault(); alternar(); }
   else if ((k === 'p' || k === 'P') && !cancion) alternarPartitura();
   else if (!cancion) return;
-  else if (k === 'ArrowLeft') { e.preventDefault(); irA(pos - cancion.sr * 5); }
-  else if (k === 'ArrowRight') { e.preventDefault(); irA(pos + cancion.sr * 5); }
+  else if (k === 'ArrowLeft') { e.preventDefault(); irA(pos - cancion.sr * (e.shiftKey ? 1 : 5)); }
+  else if (k === 'ArrowRight') { e.preventDefault(); irA(pos + cancion.sr * (e.shiftKey ? 1 : 5)); }
   else if (k === 'ArrowUp') { e.preventDefault(); ponerTempo(tempo + 0.05); }
   else if (k === 'ArrowDown') { e.preventDefault(); ponerTempo(tempo - 0.05); }
   else if (k === 'a' || k === 'A') marcar('a');
   else if (k === 'b' || k === 'B') marcar('b');
   else if (k === 'l' || k === 'L') alternarLoop();
+  else if (k === 'z' || k === 'Z') alternarZoom();
+  else if (k === 't' || k === 'T') tap();
   else if (k === 'p' || k === 'P') alternarPartitura();
   else if (k === 'Home') irA(loop.on ? loop.a : 0);
   else if (/^[0-9]$/.test(k) && !e.shiftKey) {
@@ -3119,6 +3194,43 @@ function iniciarPartitura() {
     }
   });
 }
+
+
+/* =====================================================================
+ * Globo con el atajo: deja el cursor un ratico sobre un botón y te dice
+ * qué tecla hace lo mismo. Solo con mouse (en el celular no estorba).
+ * Los [corchetes] del texto se dibujan como teclas.
+ * ===================================================================== */
+(function iniciarGlobos() {
+  const globo = $('globo');
+  let espera = null, actual = null;
+  const esc = (x) => x.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function esconder() { clearTimeout(espera); actual = null; globo.classList.remove('visible'); }
+  function mostrar(el) {
+    globo.innerHTML = esc(t(el.dataset.tip)).replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>');
+    globo.style.left = '0px'; globo.style.top = '0px';
+    const r = el.getBoundingClientRect(), g = globo.getBoundingClientRect();
+    let x = r.left + r.width / 2 - g.width / 2;
+    x = Math.max(8, Math.min(innerWidth - g.width - 8, x));
+    let y = r.top - g.height - 8;
+    if (y < 8) y = r.bottom + 8;
+    globo.style.left = x + 'px'; globo.style.top = y + 'px';
+    globo.classList.add('visible');
+  }
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if (el === actual) return;
+    esconder();
+    if (!el) return;
+    actual = el;
+    espera = setTimeout(() => mostrar(el), 450);
+  });
+  document.addEventListener('pointerdown', esconder);
+  document.addEventListener('keydown', esconder);
+  window.addEventListener('scroll', esconder, { passive: true });
+  document.addEventListener('mouseleave', esconder);
+})();
 
 /* =====================================================================
  * Inicio
