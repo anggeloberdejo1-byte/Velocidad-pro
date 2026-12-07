@@ -537,6 +537,25 @@
   .secciones .s-nombre { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .secciones .s-tiempo { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--parchment-dim); }
   .secciones .vacio { color: var(--parchment-dim); font-size: 13px; }
+  /* Pestaña Marcas: una tarjeta por marca, con «Empieza / Termina  − Aquí +» como el loop */
+  .marca-titulo { display: inline-flex; align-items: center; gap: 8px; }
+  .marca-titulo::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .marca-titulo.ritmo { --c: var(--ritmo); } .marca-titulo.corte { --c: var(--corte); }
+  .marca-titulo.entro { --c: var(--entro); } .marca-titulo.clave { --c: var(--clave); }
+  .secciones li.marca-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 0 10px 10px; border-left: 3px solid var(--c); margin-top: 6px; }
+  .marca-card.ritmo { --c: var(--ritmo); } .marca-card.corte { --c: var(--corte); }
+  .marca-card.entro { --c: var(--entro); } .marca-card.clave { --c: var(--clave); }
+  .mc-cabeza { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mc-cabeza .s-nombre { color: var(--c); }
+  .mc-cabeza input { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; color: var(--c); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
+  .mc-cabeza input:hover, .mc-cabeza input:focus { border-color: var(--surface-2); background: var(--bg); }
+  .secciones li .mc-cabeza .s-compas { order: 0; flex: 0 1 auto; min-width: 0; padding-left: 0; color: var(--parchment-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mc-cabeza .s-nombre, .mc-cabeza input { min-width: 64px; }
+  .mc-punto { display: flex; align-items: center; gap: 6px; max-width: 560px; }
+  .mc-et { font-size: 12px; color: var(--parchment-dim); width: 64px; flex-shrink: 0; }
+  .mc-valor { font-family: 'IBM Plex Mono', monospace; font-size: 13px; min-width: 56px; }
+  .mc-punto .chip { flex: 1; padding: 7px 4px; }
+  .mc-punto .mc-num { flex: 1.4; text-align: center; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
 
   /* ---- Subida progresiva ---- */
 
@@ -782,10 +801,16 @@
     font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; color: var(--brass);
   }
   .vel-mini-valor .unit { font-size: 12px; color: var(--parchment-dim); margin-left: 2px; }
+  /* El BPM se toca y se escribe ahí mismo */
+  .vel-mini-bpm { background: transparent; border: 1px dashed transparent; border-radius: 6px; padding: 3px 6px; margin-left: -10px; cursor: text; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--parchment-dim); }
+  .vel-mini-bpm:hover { border-color: var(--brass); color: var(--parchment); }
+  .vel-mini-bpm:empty { display: none; }
+  .vel-mini-bpm-in { width: 86px; margin-left: -6px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 4px 6px; }
   @media (max-width: 520px) {
     .panel.vel-mini { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
     .vel-mini .tempo-label { order: 1; }
     .vel-mini-valor { order: 2; margin-left: auto; font-size: 19px; }
+    .vel-mini-bpm, .vel-mini-bpm-in { order: 2; }
     .vel-mini-control { order: 3; flex-basis: 100%; }
   }
 
@@ -838,7 +863,7 @@
   /* ---- Barra para mover la onda acercada ---- */
   .mapa {
     position: relative;
-    height: 20px;
+    height: 22px;
     margin-top: 6px;
     border-radius: 6px;
     background: var(--surface-2);
@@ -855,7 +880,12 @@
     border: 2px solid var(--brass);
   }
   .mapa-pos { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--parchment); }
-  .mapa-corte { position: absolute; top: 0; bottom: 0; background: var(--corte); opacity: 0.6; }
+  /* Lo que marcaste, con sus colores: ritmos abajo, cortes de arriba a abajo, E y clave como rayitas */
+  .mapa-marca { position: absolute; top: 0; bottom: 0; pointer-events: none; }
+  .mapa-marca.ritmo { top: 45%; background: var(--ritmo); opacity: 0.7; border-radius: 2px; }
+  .mapa-marca.corte { background: var(--corte); opacity: 0.85; min-width: 2px; }
+  .mapa-marca.entro { width: 3px; margin-left: -1px; background: var(--entro); }
+  .mapa-marca.clave { width: 3px; margin-left: -1px; bottom: 50%; background: var(--clave); }
 
   /* ---- Entrada de la canción (cuenta con anacrusa) ---- */
   .entrada {
@@ -1041,7 +1071,9 @@
       <input type="range" id="velMini" min="25" max="200" step="1" value="100" data-i18n-aria="velocidad" aria-label="Velocidad">
       <button class="tempo-step" id="velMas" type="button" data-tip="tipMas" aria-label="+1%">+</button>
     </div>
-    <button class="vel-mini-valor" id="velMiniValor" type="button" data-tip="tipVel100"><span id="velMiniPct">100</span><span class="unit">%</span> <span class="unit" id="velMiniBpm"></span></button>
+    <button class="vel-mini-valor" id="velMiniValor" type="button" data-tip="tipVel100"><span id="velMiniPct">100</span><span class="unit">%</span></button>
+    <button class="vel-mini-bpm" id="velMiniBpm" type="button" data-tip="tipVelBpm"></button>
+    <input type="number" class="vel-mini-bpm-in" id="velMiniBpmIn" min="20" max="400" step="0.1" inputmode="decimal" aria-label="BPM" hidden>
   </section>
 
   <section class="panel">
@@ -1099,6 +1131,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" type="button" data-vista="velocidad" data-i18n="tabVelocidad">Velocidad</button>
     <button class="tab" type="button" data-vista="loop" data-i18n="tabLoop">Loop</button>
+    <button class="tab" type="button" data-vista="marcas" data-i18n="tabMarcas">Marcas</button>
     <button class="tab" type="button" data-vista="subida" data-i18n="tabSubida">Subida</button>
     <button class="tab" type="button" data-vista="sonido" data-i18n="tabSonido">Sonido</button>
     <button class="tab" type="button" data-vista="afinador" data-i18n="tabAfinador">Afinador</button>
@@ -1228,13 +1261,26 @@
       </div>
       <ul class="secciones" id="secciones"></ul>
     </div>
+  </section>
+
+  <!-- Marcas: arreglar cada ritmo, corte, E y clave como el loop -->
+  <section class="panel vista" id="vista-marcas" hidden>
+    <p class="nota" style="margin:0 0 6px" data-i18n="marcasNota">Arregla aquí lo que marcaste. «Aquí» pone el punto donde va sonando; − y + lo mueven 50 ms. Con BPM puedes cambiar cuántos compases dura.</p>
     <div class="bloque">
-      <span class="tempo-label" data-i18n="cortes">Cortes marcados</span>
+      <span class="tempo-label marca-titulo ritmo" data-i18n="ritmosT">Ritmos marcados</span>
+      <ul class="secciones" id="listaRitmos"></ul>
+    </div>
+    <div class="bloque">
+      <span class="tempo-label marca-titulo corte" data-i18n="cortes">Cortes marcados</span>
       <ul class="secciones" id="listaCortes"></ul>
     </div>
     <div class="bloque">
-      <span class="tempo-label" data-i18n="ritmosT">Ritmos marcados</span>
-      <ul class="secciones" id="listaRitmos"></ul>
+      <span class="tempo-label marca-titulo entro" data-i18n="entrosT">Tus entradas (E)</span>
+      <ul class="secciones" id="listaEntros"></ul>
+    </div>
+    <div class="bloque">
+      <span class="tempo-label marca-titulo clave" data-i18n="clavesT">Clave</span>
+      <ul class="secciones" id="listaClaves"></ul>
     </div>
     <div class="bloque">
       <span class="tempo-label" data-i18n="estructuraT">Estructura</span>
@@ -1681,7 +1727,10 @@ const TEXTOS = {
     ondaVacia: 'Abre una canción para empezar',
     acercar: 'Acercar', alejar: 'Ver todo',
     tocar: 'Tocar', pausar: 'Pausar',
-    tabVelocidad: 'Velocidad', tabLoop: 'Loop', tabSubida: 'Subida', tabSonido: 'Sonido',
+    tabVelocidad: 'Velocidad', tabLoop: 'Loop', tabMarcas: 'Marcas',
+    marcasNota: 'Arregla aquí lo que marcaste. «Aquí» pone el punto donde va sonando; − y + lo mueven 50 ms. Con BPM puedes cambiar cuántos compases dura.',
+    entrosT: 'Tus entradas (E)', sinEntros: 'Todavía no hay E. Mantén el botón E (o la tecla E) donde entras tú.', clavesT: 'Clave', sinClaves: 'Todavía no marcaste la clave. Toca 2-3 o 3-2 arriba de la onda.',
+    mcEmpieza: 'Empieza', mcTermina: 'Termina', mcDura: 'Dura', mcEntras: 'Entras', mcCambia: 'Cambia', mcLoop: 'Loop', mcTema: 'Todo el tema en {c}', mcCambiaA: 'Cambia a {c}', mcVoltear: 'Cambiar a {c}', tabSubida: 'Subida', tabSonido: 'Sonido',
     velocidad: 'Velocidad', irABpm: 'Ir a BPM', ir: 'Ir',
     tono: 'Tono', fina: 'Afinación fina',
     vinilo: 'Modo vinilo', viniloNota: 'El tono sube y baja junto con la velocidad, como un tocadiscos.',
@@ -1731,6 +1780,7 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
+    tipVelBpm: 'Toca para escribir el BPM al que quieres practicar',
     estructuraT: 'Estructura', estructuraNota: 'Todo lo que marcaste (partes, ritmos, cortes, clave y tu entrada) con su número de compás.',
     copiarEstructura: 'Copiar', exportarEstructura: 'Exportar estructura',
     tipCopiarEstructura: 'Copia la estructura como texto, para pegarla donde quieras',
@@ -1746,9 +1796,9 @@ const TEXTOS = {
     tipRitmo: 'Toca para ir al primer ritmo o parte (otra vez: al siguiente) · para marcar uno: tecla [R] o mantén presionado, donde empieza y otra vez donde termina   ·   [Shift]+[R] borra el ritmo donde estás',
     tipCorteArriba: 'Toca para ir al primer corte (otra vez: al siguiente) · para marcar uno: tecla [C] o mantén presionado, donde empieza y otra vez donde termina   ·   [Shift]+[C] borra el corte donde estás',
     entroBtn: 'Entro', entroQuitar: 'Quitar la E',
-    tipEntro: 'Toca para ir a donde entras tú · para marcarlo: tecla [E] o mantén presionado   ·   [Shift]+[E] la quita',
-    tipEntroQuitar: 'Quitar la E · [Shift]+[E]',
-    entroPuesto: 'E: aquí entras tú', entroQuitado: 'E quitada', entrasEn: 'ENTRAS EN {n}', entra: '¡ENTRA!',
+    tipEntro: 'Toca para ir a donde entras tú (otra vez: a la siguiente E) · para marcar otra: tecla [E] o mantén presionado   ·   [Shift]+[E] quita la más cercana',
+    tipEntroQuitar: 'Quitar la E más cercana · [Shift]+[E]',
+    entroPuesto: 'E: aquí entras tú', entroPuestoN: 'E{n}: aquí entras tú', entroQuitado: 'E quitada', entrasEn: 'ENTRAS EN {n}', entra: '¡ENTRA!',
     atajoEntro: 'donde entro',
     clave: 'Clave', claveQuitar: 'Quitar este cambio de clave',
     tipClave: 'La clave del tema. Si cambia a mitad del tema, ve a ese punto y toca la otra: queda marcado ahí',
@@ -1809,7 +1859,10 @@ const TEXTOS = {
     ondaVacia: 'Open a song to get started',
     acercar: 'Zoom in', alejar: 'Show all',
     tocar: 'Play', pausar: 'Pause',
-    tabVelocidad: 'Speed', tabLoop: 'Loop', tabSubida: 'Ramp up', tabSonido: 'Sound',
+    tabVelocidad: 'Speed', tabLoop: 'Loop', tabMarcas: 'Marks',
+    marcasNota: 'Fix what you marked here. “Here” puts the point where it is playing; − and + move it 50 ms. With a BPM you can change how many bars it lasts.',
+    entrosT: 'Your entrances (E)', sinEntros: 'No E yet. Hold the E button (or the E key) where you come in.', clavesT: 'Clave', sinClaves: 'No clave marked yet. Tap 2-3 or 3-2 above the waveform.',
+    mcEmpieza: 'Starts', mcTermina: 'Ends', mcDura: 'Lasts', mcEntras: 'You enter', mcCambia: 'Changes', mcLoop: 'Loop', mcTema: 'Whole song in {c}', mcCambiaA: 'Changes to {c}', mcVoltear: 'Switch to {c}', tabSubida: 'Ramp up', tabSonido: 'Sound',
     velocidad: 'Speed', irABpm: 'Go to BPM', ir: 'Go',
     tono: 'Pitch', fina: 'Fine tune',
     vinilo: 'Vinyl mode', viniloNota: 'Pitch rises and falls with the speed, like a turntable.',
@@ -1859,6 +1912,7 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
+    tipVelBpm: 'Tap to type the BPM you want to practice at',
     estructuraT: 'Structure', estructuraNota: 'Everything you marked (parts, rhythms, breaks, clave and your entrance) with its bar number.',
     copiarEstructura: 'Copy', exportarEstructura: 'Export structure',
     tipCopiarEstructura: 'Copy the structure as text, to paste it anywhere',
@@ -1874,9 +1928,9 @@ const TEXTOS = {
     tipRitmo: 'Tap to go to the first rhythm or part (again: the next one) · to mark one: [R] key or press and hold, where it starts and again where it ends   ·   [Shift]+[R] deletes the one you’re on',
     tipCorteArriba: 'Tap to go to the first break (again: the next one) · to mark one: [C] key or press and hold, where it starts and again where it ends   ·   [Shift]+[C] deletes the break you’re on',
     entroBtn: 'I’m in', entroQuitar: 'Remove the E',
-    tipEntro: 'Tap to go to where you come in · to mark it: [E] key or press and hold   ·   [Shift]+[E] removes it',
-    tipEntroQuitar: 'Remove the E · [Shift]+[E]',
-    entroPuesto: 'E: you come in here', entroQuitado: 'E removed', entrasEn: 'YOU’RE IN IN {n}', entra: 'GO!',
+    tipEntro: 'Tap to go to where you come in (again: the next E) · to mark another: [E] key or press and hold   ·   [Shift]+[E] removes the nearest',
+    tipEntroQuitar: 'Remove the nearest E · [Shift]+[E]',
+    entroPuesto: 'E: you come in here', entroPuestoN: 'E{n}: you come in here', entroQuitado: 'E removed', entrasEn: 'YOU’RE IN IN {n}', entra: 'GO!',
     atajoEntro: 'where I come in',
     clave: 'Clave', claveQuitar: 'Remove this clave change',
     tipClave: 'The song’s clave. If it switches mid-song, go to that spot and tap the other one: it gets marked there',
@@ -1974,7 +2028,7 @@ let cortes = [];          // [{ a, b }] en muestras, guardados por canción
 let corteAbierto = null;
 let ritmos = [];          // [{ a, b, nombre }] en muestras
 let ritmoAbierto = null;
-let entro = null;         // muestra donde entras tú a tocar (la E)
+let entros = [];          // muestras donde entras tú a tocar (las E), en orden
 let claves = [];          // [{ s, v }]: desde la muestra s el tema va en clave v ('2-3' o '3-2')  // dónde empezó el corte que estás marcando
 const BANDAS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 const PRESETS_EQ = {
@@ -2213,7 +2267,7 @@ async function cargarArchivo(archivo, esUltima) {
     secciones = (guardado && guardado.secciones) || [];
     cortes = (guardado && guardado.cortes) || [];
     claves = (guardado && guardado.claves) || [];
-    entro = guardado && guardado.entro != null ? guardado.entro : null;
+    entros = !guardado ? [] : Array.isArray(guardado.entros) ? guardado.entros.slice() : guardado.entro != null ? [guardado.entro] : [];
     ritmos = (guardado && guardado.ritmos) || [];
     ordenMarcas = (guardado && guardado.orden) || ordenPorTiempo();
     aplicarOrdenBotones();
@@ -2243,6 +2297,8 @@ async function cargarArchivo(archivo, esUltima) {
     pintarSecciones();
     pintarCortes();
     pintarRitmos();
+    pintarEntroBoton();
+    pintarClavesLista();
     actualizarEntradaUI();
 
     if ('mediaSession' in navigator) {
@@ -2273,13 +2329,13 @@ function guardarCancionYa() {
   if (!guardarTimer || !cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = null;
-  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos, orden: ordenMarcas });
+  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entros, ritmos, orden: ordenMarcas });
 }
 function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => {
-    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos, orden: ordenMarcas });
+    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entros, ritmos, orden: ordenMarcas });
   }, 300);
 }
 
@@ -3000,17 +3056,21 @@ function pintarMapa() {
   v.left = (vista.i / L * 100) + '%';
   v.width = Math.max(1, (vista.f - vista.i) / L * 100) + '%';
   $('mapaPos').style.left = (pos / L * 100) + '%';
-  const clave = cortes.map((c) => c.a + '-' + c.b).join(',');
+  const clave = [L, cortes.map((c) => c.a + '-' + c.b), ritmos.map((c) => c.a + '-' + c.b), entros, claves.map((c) => c.s)].join('|');
   if (clave !== mapaClave) {
     mapaClave = clave;
-    mapa.querySelectorAll('.mapa-corte').forEach((n) => n.remove());
-    for (const c of cortes) {
+    mapa.querySelectorAll('.mapa-marca').forEach((n) => n.remove());
+    const poner = (tipo, a, b) => {
       const d = document.createElement('div');
-      d.className = 'mapa-corte';
-      d.style.left = (c.a / L * 100) + '%';
-      d.style.width = Math.max(0.3, (c.b - c.a) / L * 100) + '%';
+      d.className = 'mapa-marca ' + tipo;
+      d.style.left = (a / L * 100) + '%';
+      if (b != null) d.style.width = Math.max(0.3, (b - a) / L * 100) + '%';
       mapa.insertBefore(d, $('mapaVentana'));
-    }
+    };
+    for (const c of ritmos) poner('ritmo', c.a, c.b);
+    for (const c of cortes) poner('corte', c.a, c.b);
+    for (const c of claves) if (c.s > 0) poner('clave', c.s);
+    for (const e of entros) poner('entro', e);
   }
 }
 $('mapa').addEventListener('pointerdown', (e) => {
@@ -3194,8 +3254,10 @@ function actualizarSubidaUI() {
 /* =====================================================================
  * Velocidad y tono
  * ===================================================================== */
-function ponerTempo(v) {
-  tempo = Math.max(0.25, Math.min(2, Math.round(v * 100) / 100));
+// exacto: cuando escribes un BPM, para que dé ese BPM justo (no redondeado al %)
+function ponerTempo(v, exacto) {
+  const r = exacto ? 10000 : 100;
+  tempo = Math.max(0.25, Math.min(2, Math.round(v * r) / r));
   enviarParam();
   enviarLoop();
   actualizarTempoUI();
@@ -3253,7 +3315,7 @@ function actualizarTodo() {
   actualizarLoopUI();
   actualizarPlay();
   actualizarSubidaUI();
-  if (cancion) { pintarSecciones(); pintarCortes(); pintarRitmos(); }
+  if (cancion) { pintarSecciones(); pintarCortes(); pintarRitmos(); pintarEntrosLista(); pintarClavesLista(); }
 }
 
 /* =====================================================================
@@ -3835,10 +3897,36 @@ $('velMini').addEventListener('input', (e) => ponerTempo(e.target.value / 100));
 $('velMenos').addEventListener('click', () => ponerTempo(tempo - 0.01));
 $('velMas').addEventListener('click', () => ponerTempo(tempo + 0.01));
 $('velMiniValor').addEventListener('click', () => ponerTempo(1));
+// Tocar el BPM: se vuelve un campo para escribir el BPM al que quieres practicar
+$('velMiniBpm').addEventListener('click', () => {
+  if (!bpm) { aviso(t('sinBpm')); return; }
+  const campo = $('velMiniBpmIn');
+  campo.value = Math.round(bpm * tempo * 10) / 10;
+  $('velMiniBpm').hidden = true;
+  campo.hidden = false;
+  campo.focus();
+  campo.select();
+});
+function cerrarBpmMini(aplicar) {
+  const campo = $('velMiniBpmIn');
+  if (campo.hidden) return;
+  const meta = parseFloat(String(campo.value).replace(',', '.'));
+  campo.hidden = true;
+  $('velMiniBpm').hidden = false;
+  if (aplicar && bpm && isFinite(meta) && meta > 0) ponerTempo(meta / bpm, true);
+}
+$('velMiniBpmIn').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); cerrarBpmMini(true); }
+  else if (e.key === 'Escape') { e.preventDefault(); cerrarBpmMini(false); }
+  e.stopPropagation(); // que los números no disparen los atajos
+});
+$('velMiniBpmIn').addEventListener('blur', () => cerrarBpmMini(true));
+// tocar en cualquier otro lado también lo cierra (y aplica lo escrito)
+document.addEventListener('pointerdown', (e) => { if (e.target !== $('velMiniBpmIn')) cerrarBpmMini(true); }, true);
 $('irBpm').addEventListener('click', () => {
   const meta = parseFloat($('bpmMeta').value);
   if (!bpm) { aviso(t('sinBpm')); return; }
-  if (isFinite(meta) && meta > 0) ponerTempo(meta / bpm);
+  if (isFinite(meta) && meta > 0) ponerTempo(meta / bpm, true);
 });
 $('bpmMeta').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('irBpm').click(); });
 
@@ -4436,21 +4524,101 @@ function pintarCortes() {
     return;
   }
   cortes.forEach((c, i) => {
-    const li = document.createElement('li');
-    li.className = 'corte-li';
     const n = document.createElement('span'); n.className = 's-nombre'; n.textContent = t('corteN').replace('{n}', i + 1);
-    const tt = document.createElement('span'); tt.className = 's-tiempo';
-    tt.textContent = fmt(c.a / cancion.sr) + '–' + fmt(c.b / cancion.sr);
-    const cm = document.createElement('span'); cm.className = 's-compas'; cm.textContent = etiquetaCompas(c.a, c.b);
-    const ir = document.createElement('button'); ir.className = 'chip'; ir.type = 'button'; ir.textContent = t('ir');
-    ir.onclick = () => irA(c.a - Math.round(cancion.sr * unCompas())); // un compás antes, para llegar preparado
-    const borrar = document.createElement('button'); borrar.className = 'chip'; borrar.type = 'button'; borrar.textContent = '✕';
-    borrar.setAttribute('aria-label', t('borrar') + ' ' + n.textContent);
-    borrar.onclick = () => borrarCorte(i);
-    li.append(n, cm, tt, ir, borrar);
+    ul.appendChild(tarjetaRango('corte', n, c, cortes, pintarCortes, () => borrarCorte(i)));
+  });
+}
+/* ---- Pestaña Marcas: cada marca con «− Aquí +» como el loop ---- */
+function chipMarca(texto, alTocar, etiqueta) {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.textContent = texto;
+  if (etiqueta) b.setAttribute('aria-label', etiqueta);
+  b.onclick = alTocar;
+  return b;
+}
+// Una fila «Empieza  0:12.3  − Aquí +»; mover(muestra) pone el punto nuevo
+function filaPunto(etiqueta, valor, mover) {
+  const f = document.createElement('div'); f.className = 'mc-punto';
+  const et = document.createElement('span'); et.className = 'mc-et'; et.textContent = etiqueta;
+  const v = document.createElement('span'); v.className = 'mc-valor'; v.textContent = fmt(valor / cancion.sr);
+  const paso = Math.round(cancion.sr * 0.05);
+  f.append(et, v,
+    chipMarca('−', () => mover(valor - paso), etiqueta + ' −50 ms'),
+    chipMarca(t('aqui'), () => mover(pos), etiqueta + ': ' + t('aqui')),
+    chipMarca('+', () => mover(valor + paso), etiqueta + ' +50 ms'));
+  return f;
+}
+function cabezaMarca(nombre, a, b, ir, borrar) {
+  const cab = document.createElement('div'); cab.className = 'mc-cabeza';
+  const cm = document.createElement('span'); cm.className = 's-compas'; cm.textContent = etiquetaCompas(a, b);
+  cab.append(nombre, cm);
+  if (ir) cab.append(chipMarca(t('ir'), ir));
+  return cab;
+}
+const irAntes = (m) => irA(m - Math.round(cancion.sr * unCompas())); // un compás antes, para llegar preparado
+// Tarjeta de un ritmo o un corte: nombre, compás, Ir, Loop, ✕, Empieza, Termina y cuántos compases dura
+function tarjetaRango(tipo, nombre, c, lista, repintar, borrar) {
+  const sr = cancion.sr, minimo = Math.round(sr * 0.25);
+  const li = document.createElement('li'); li.className = 'marca-card ' + tipo;
+  const listo = () => { lista.sort((p, q) => p.a - q.a); guardarCancion(); repintar(); };
+  const cab = cabezaMarca(nombre, c.a, c.b, () => irAntes(c.a));
+  cab.append(
+    chipMarca(t('mcLoop'), () => { loop.a = c.a; loop.b = c.b; loop.on = true; terminarLoop(); irA(c.a); }),
+    chipMarca('✕', borrar, t('borrar') + ' ' + (nombre.value || nombre.textContent || '')));
+  li.append(cab,
+    filaPunto(t('mcEmpieza'), c.a, (m) => { c.a = Math.max(0, Math.min(m, c.b - minimo)); listo(); }),
+    filaPunto(t('mcTermina'), c.b, (m) => { c.b = Math.min(cancion.len, Math.max(m, c.a + minimo)); listo(); }));
+  const n = compasesDe(c.a, c.b);
+  if (n != null) {
+    const f = document.createElement('div'); f.className = 'mc-punto';
+    const et = document.createElement('span'); et.className = 'mc-et'; et.textContent = t('mcDura');
+    const num = document.createElement('span'); num.className = 'mc-num'; num.textContent = textoCompases(n);
+    const durar = (k) => { if (k < 1) return; c.b = Math.min(cancion.len, c.a + Math.round(k * unCompas() * sr)); listo(); };
+    f.append(et, chipMarca('−', () => durar(n - 1), t('mcDura') + ' −1'), num, chipMarca('+', () => durar(n + 1), t('mcDura') + ' +1'));
+    li.append(f);
+  }
+  return li;
+}
+function vacioLista(ul, texto) {
+  const li = document.createElement('li'); li.className = 'vacio'; li.textContent = texto; ul.appendChild(li);
+}
+function pintarEntrosLista() {
+  const ul = $('listaEntros');
+  ul.innerHTML = '';
+  if (!cancion || !entros.length) { vacioLista(ul, t('sinEntros')); return; }
+  entros.forEach((e, i) => {
+    const li = document.createElement('li'); li.className = 'marca-card entro';
+    const n = document.createElement('span'); n.className = 's-nombre'; n.textContent = entros.length > 1 ? 'E' + (i + 1) : 'E';
+    const cab = cabezaMarca(n, e, null, () => irAntes(e));
+    cab.append(chipMarca('✕', () => { entros.splice(i, 1); guardarCancion(); pintarEntroBoton(); aviso(t('entroQuitado')); }, t('borrar') + ' ' + n.textContent));
+    li.append(cab, filaPunto(t('mcEntras'), e, (m) => {
+      entros[i] = Math.max(0, Math.min(cancion.len - 1, m));
+      entros.sort((p, q) => p - q);
+      guardarCancion(); pintarEntroBoton();
+    }));
     ul.appendChild(li);
   });
 }
+function pintarClavesLista() {
+  const ul = $('listaClaves');
+  ul.innerHTML = '';
+  if (!cancion || !claves.length) { vacioLista(ul, t('sinClaves')); return; }
+  const otra = (v) => (v === '2-3' ? '3-2' : '2-3');
+  const listo = () => { ordenarClaves(); guardarCancion(); claveVista = ''; pintarClavesLista(); };
+  claves.forEach((c, i) => {
+    const li = document.createElement('li'); li.className = 'marca-card clave';
+    const n = document.createElement('span'); n.className = 's-nombre';
+    n.textContent = (i === 0 ? t('mcTema') : t('mcCambiaA')).replace('{c}', c.v);
+    const cab = cabezaMarca(n, i === 0 ? null : c.s, null, i === 0 ? null : () => irAntes(c.s));
+    if (i === 0) cab.querySelector('.s-compas').textContent = '';
+    cab.append(chipMarca('→ ' + otra(c.v), () => { c.v = otra(c.v); listo(); }, t('mcVoltear').replace('{c}', otra(c.v))));
+    if (i > 0) cab.append(chipMarca('✕', () => { claves.splice(i, 1); listo(); aviso(t('claveQuitada')); }, t('borrar') + ' ' + n.textContent));
+    li.append(cab);
+    if (i > 0) li.append(filaPunto(t('mcCambia'), c.s, (m) => { c.s = Math.max(Math.round(cancion.sr), Math.min(cancion.len - 1, m)); listo(); }));
+    ul.appendChild(li);
+  });
+}
+
 // Segundos de canción que dura un compás (sin BPM, 2 s)
 const unCompas = () => (bpm ? (entrada.compas || 4) * 60 / bpm : 2);
 
@@ -4502,9 +4670,11 @@ let textoCorte = '';
 function avisarCorte() {
   let texto = '', dentro = false, deEntro = false;
   // La E: «ENTRAS EN 4…1» un compás antes y «¡ENTRA!» durante el primer pulso
+  const pulsoE = bpm ? 60 / bpm : 0.5;
+  const entro = cancion ? entros.find((e) => (e - pos) / cancion.sr > -pulsoE * 2) : null;   // la próxima E (o la que acaba de pasar)
   if (sonando && entro != null) {
     const d = (entro - pos) / cancion.sr;
-    const pulso = bpm ? 60 / bpm : 0.5;
+    const pulso = pulsoE;
     if (d > 0 && d <= unCompas()) { texto = t('entrasEn').replace('{n}', bpm ? Math.ceil(d * bpm / 60 - 0.02) : Math.ceil(d) + ' s'); deEntro = true; }
     else if (d <= 0 && d > -pulso * 2) { texto = t('entra'); dentro = true; deEntro = true; }
   }
@@ -4582,7 +4752,7 @@ function repintarSiCambianCompases() {
   const f = [bpm, entrada.inicio, entrada.tiempo, entrada.compas].join('|');
   if (f === firmaCompases) return;
   firmaCompases = f;
-  if (cancion) { pintarCortes(); pintarRitmos(); }
+  if (cancion) { pintarCortes(); pintarRitmos(); pintarEntrosLista(); pintarClavesLista(); }
 }
 
 /* ---- Exportar la estructura ---- */
@@ -4597,7 +4767,7 @@ function armarEstructura() {
   });
   cortes.forEach((c, i) => marcas.push({ tipo: 'corte', nombre: t('corteN').replace('{n}', i + 1), inicio: seg(c.a), fin: seg(c.b), compas: compasDe(c.a), compases: compasesDe(c.a, c.b) }));
   claves.forEach((c) => marcas.push({ tipo: 'clave', nombre: c.v, inicio: seg(c.s), compas: compasDe(c.s) }));
-  if (entro != null) marcas.push({ tipo: 'entro', nombre: t('eEntro'), inicio: seg(entro), compas: compasDe(entro) });
+  entros.forEach((e, i) => marcas.push({ tipo: 'entro', nombre: t('eEntro') + (entros.length > 1 ? ' ' + (i + 1) : ''), inicio: seg(e), compas: compasDe(e) }));
   marcas.sort((p, q) => p.inicio - q.inicio || (p.tipo === 'parte' ? -1 : 0));
   return {
     app: 'Velocidad Pro', formato: 'estructura', version: 1,
@@ -4743,24 +4913,13 @@ function pintarRitmos() {
     return;
   }
   ritmos.forEach((c, i) => {
-    const li = document.createElement('li');
-    li.className = 'ritmo-li';
     const n = document.createElement('input');
     n.type = 'text'; n.maxLength = 30; n.value = c.nombre || ''; n.placeholder = t('ritmoSinNombre');
     n.setAttribute('list', 'ritmosSugeridos');
     n.setAttribute('aria-label', t('ritmoNombreT'));
     n.addEventListener('change', () => { c.nombre = n.value.trim(); guardarCancion(); });
     n.addEventListener('keydown', (e) => { if (e.key === 'Enter') n.blur(); });
-    const tt = document.createElement('span'); tt.className = 's-tiempo';
-    tt.textContent = fmt(c.a / cancion.sr, false) + '–' + fmt(c.b / cancion.sr, false);
-    const cm = document.createElement('span'); cm.className = 's-compas'; cm.textContent = etiquetaCompas(c.a, c.b);
-    const ir = document.createElement('button'); ir.className = 'chip'; ir.type = 'button'; ir.textContent = t('ir');
-    ir.onclick = () => irA(c.a - Math.round(cancion.sr * unCompas()));
-    const borrar = document.createElement('button'); borrar.className = 'chip'; borrar.type = 'button'; borrar.textContent = '✕';
-    borrar.setAttribute('aria-label', t('borrar') + ' ' + (c.nombre || t('ritmoSinNombre')));
-    borrar.onclick = () => borrarRitmo(i);
-    li.append(n, cm, tt, ir, borrar);
-    ul.appendChild(li);
+    ul.appendChild(tarjetaRango('ritmo', n, c, ritmos, pintarRitmos, () => borrarRitmo(i)));
   });
 }
 function pintarRitmosFondo(W, H) {
@@ -4813,7 +4972,7 @@ var ordenMarcas = [];   // ej. ['r', 'c', 'e']
 // Canciones marcadas antes de esto: el orden en que aparecen en la canción
 function ordenPorTiempo() {
   const primero = [];
-  if (entro != null) primero.push(['e', entro]);
+  if (entros.length) primero.push(['e', entros[0]]);
   if (ritmos.length) primero.push(['r', Math.min(...ritmos.map((c) => c.a))]);
   if (cortes.length) primero.push(['c', Math.min(...cortes.map((c) => c.a))]);
   return primero.sort((p, q) => p[1] - q[1]).map((x) => x[0]);
@@ -4886,43 +5045,59 @@ botonMarca($('btnRitmo'), () => { if (!ritmos.length) return false; irAMarca(rit
 
 /* =====================================================================
  * E: donde entras tú a tocar (el tema arranca con piano, trombón…).
- * Una por canción. Tecla E (o el botón) la pone donde va sonando;
- * Shift+E (o la ✕) la quita. Avisa «ENTRAS EN 4…1» antes de llegar.
+ * Puede haber varias (E1, E2…). Tecla E (o mantener el botón) pone una donde va sonando;
+ * Shift+E (o la ✕) quita la más cercana. Avisa «ENTRAS EN 4…1» antes de llegar.
  * ===================================================================== */
 function ponerEntro() {
   if (!cancion) return;
   usarMarca('e');
-  entro = pos;
+  if (entros.some((e) => Math.abs(e - pos) < cancion.sr * 0.3)) { aviso(t('entroPuesto')); return; } // ya hay una aquí
+  entros.push(pos);
+  entros.sort((a, b) => a - b);
   guardarCancion();
   pintarEntroBoton();
-  aviso(t('entroPuesto'));
+  aviso(entros.length > 1 ? t('entroPuestoN').replace('{n}', entros.indexOf(pos) + 1) : t('entroPuesto'));
 }
+// Quita la E más cercana a donde vas
 function quitarEntro() {
-  if (entro == null) return;
-  entro = null;
+  if (!entros.length) return;
+  let i = 0;
+  entros.forEach((e, j) => { if (Math.abs(e - pos) < Math.abs(entros[i] - pos)) i = j; });
+  entros.splice(i, 1);
   guardarCancion();
   pintarEntroBoton();
   aviso(t('entroQuitado'));
 }
 function pintarEntroBoton() {
-  $('btnEntro').classList.toggle('puesto', entro != null);
-  $('entroQuitar').hidden = entro == null;
+  $('btnEntro').classList.toggle('puesto', entros.length > 0);
+  $('entroQuitar').hidden = !entros.length;
+  pintarEntrosLista();
 }
 function pintarEntro(W, H, dpr) {
-  if (entro == null) return;
-  const x = Math.round(aX(entro));
-  if (x < -20 * dpr || x > W) return;
-  g2.fillStyle = col.entro;
-  g2.fillRect(x - dpr, 0, 2.5 * dpr, H);
-  const tw = 15 * dpr, th = 16 * dpr, y = 36 * dpr;
-  const lx = Math.max(0, Math.min(W - tw, x));
-  g2.fillRect(lx, y, tw, th);
-  g2.fillStyle = '#fff';
-  g2.font = `700 ${11 * dpr}px "IBM Plex Mono", monospace`;
-  g2.textBaseline = 'top';
-  g2.fillText('E', lx + 4 * dpr, y + 2.5 * dpr);
+  const varias = entros.length > 1;
+  entros.forEach((e, i) => {
+    const x = Math.round(aX(e));
+    if (x < -20 * dpr || x > W) return;
+    const texto = varias ? 'E' + (i + 1) : 'E';
+    g2.fillStyle = col.entro;
+    g2.fillRect(x - dpr, 0, 2.5 * dpr, H);
+    g2.font = `700 ${11 * dpr}px "IBM Plex Mono", monospace`;
+    const tw = g2.measureText(texto).width + 8 * dpr, th = 16 * dpr, y = 36 * dpr;
+    const lx = Math.max(0, Math.min(W - tw, x));
+    g2.fillRect(lx, y, tw, th);
+    g2.fillStyle = '#fff';
+    g2.textBaseline = 'top';
+    g2.fillText(texto, lx + 4 * dpr, y + 2.5 * dpr);
+  });
 }
-botonMarca($('btnEntro'), () => { if (entro == null) return false; llevarA(entro); return true; }, ponerEntro, () => false);
+// Tocar la E: a la primera; otra vez estando en una, a la siguiente
+function irAEntro() {
+  if (!entros.length) return false;
+  const aqui = entros.findIndex((e) => Math.abs(e - pos) < cancion.sr * 0.15);
+  llevarA(aqui >= 0 ? entros[(aqui + 1) % entros.length] : entros[0]);
+  return true;
+}
+botonMarca($('btnEntro'), irAEntro, ponerEntro, () => false);
 $('entroQuitar').addEventListener('click', quitarEntro);
 
 
@@ -4958,6 +5133,7 @@ function ponerClave(v) {
   ordenarClaves();
   guardarCancion();
   claveVista = '';
+  pintarClavesLista();
 }
 function quitarCambioClave() {
   const { i } = claveEn(pos);
@@ -4966,6 +5142,7 @@ function quitarCambioClave() {
   ordenarClaves();
   guardarCancion();
   claveVista = '';
+  pintarClavesLista();
   aviso(t('claveQuitada'));
 }
 let claveVista = '';
