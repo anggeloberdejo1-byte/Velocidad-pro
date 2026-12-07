@@ -230,10 +230,11 @@
   .pestana-cancion .pc-cerrar:hover { opacity: 1; }
   .rep-btn { flex: none; font-size: 13px; padding: 7px 11px; }
   #masCancion { font-size: 16px; padding: 5px 12px; }
-  .historial { margin-bottom: 12px; border: 1px solid var(--surface-2); border-radius: 10px; padding: 10px; background: var(--surface); }
-  .historial-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--parchment-dim); }
-  .historial ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
-  .historial li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px solid var(--surface-2); }
+  .ajustes.historial { width: min(620px, calc(100vw - 24px)); }
+  .historial-nota { margin: 0 0 10px; font-size: 13px; color: var(--parchment-dim); }
+  .historial ul { list-style: none; margin: 0; padding: 0; }
+  .historial li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--surface-2); }
+  .historial .h-num { flex: none; width: 22px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--parchment-dim); }
   .historial li:first-child { border-top: 0; }
   .historial .h-nombre {
     flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--parchment);
@@ -1000,13 +1001,6 @@
       <button class="chip rep-btn" id="masCancion" type="button" data-tip="tipMasCancion" aria-label="+">+</button>
       <button class="chip rep-btn" id="verHistorial" type="button" data-tip="tipHistorial" data-i18n="historial">Historial</button>
     </div>
-    <div class="historial" id="historial" hidden>
-      <div class="historial-cab">
-        <span data-i18n="historialTitulo">Canciones recientes</span>
-        <button class="chip" id="cerrarHistorial" type="button" aria-label="×">×</button>
-      </div>
-      <ul id="listaHistorial"></ul>
-    </div>
     <label class="abrir" id="zona">
       <input type="file" id="archivo" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.mp4,.mov" multiple hidden>
       <span class="abrir-titulo" data-i18n="abrir">Abrir canción</span>
@@ -1363,6 +1357,16 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <div class="globo" id="globo" aria-hidden="true"></div>
+<dialog class="ajustes historial" id="historial">
+  <div class="ajustes-cabeza">
+    <h2 data-i18n="historial">Historial</h2>
+    <button class="boton" id="cerrarHistorial" type="button" data-i18n="cerrar">Cerrar</button>
+  </div>
+  <div class="ajustes-cuerpo">
+    <p class="historial-nota" data-i18n="historialNota">Las últimas canciones que abriste. Toca el nombre para abrirla en la pestaña donde estás, o «+ Pestaña» para abrirla aparte.</p>
+    <ul id="listaHistorial"></ul>
+  </div>
+</dialog>
 <dialog class="ajustes ritmo-dialogo" id="ritmoDialogo">
   <form method="dialog" id="ritmoForm">
     <div class="ajustes-cabeza"><h2 data-i18n="ritmoNombreT">¿Qué ritmo es?</h2></div>
@@ -1639,6 +1643,7 @@ const TEXTOS = {
     abrirSub: 'o arrástrala aquí · mp3, m4a, wav, flac o video · puedes subir varias a la vez',
     historial: 'Historial',
     historialTitulo: 'Canciones recientes',
+    historialNota: 'Las últimas canciones que abriste. Toca el nombre para abrirla en la pestaña donde estás, o «+ Pestaña» para abrirla aparte.',
     historialVacio: 'Todavía no has abierto canciones.',
     hAqui: 'Abrir aquí',
     hNueva: '+ Pestaña',
@@ -1762,6 +1767,7 @@ const TEXTOS = {
     abrirSub: 'or drop it here · mp3, m4a, wav, flac or video · you can add several at once',
     historial: 'History',
     historialTitulo: 'Recent songs',
+    historialNota: 'The last songs you opened. Tap a name to open it in the current tab, or “+ Tab” to open it separately.',
     historialVacio: 'You have not opened any songs yet.',
     hAqui: 'Open here',
     hNueva: '+ Tab',
@@ -1894,7 +1900,7 @@ function aplicarIdioma(nuevo) {
   actualizarTodo();
   if (typeof pintarTemas === 'function') { pintarTemas(); pintarCuerdas(); }
   if (typeof actualizarEntradaUI === 'function') actualizarEntradaUI();
-  if (!$('historial').hidden) pintarHistorial();
+  if ($('historial').open) pintarHistorial();
 }
 
 /* =====================================================================
@@ -2461,9 +2467,13 @@ function pintarHistorial() {
     ul.appendChild(li);
     return;
   }
-  historial.forEach((h) => {
+  historial.forEach((h, i) => {
     const li = document.createElement('li');
     const abierta = pestanas.some((p) => p.id === h.id);
+    const num = document.createElement('span');
+    num.className = 'h-num';
+    num.textContent = i + 1;
+    li.appendChild(num);
     const nom = document.createElement('button');
     nom.type = 'button';
     nom.className = 'h-nombre';
@@ -2503,6 +2513,7 @@ function pintarHistorial() {
 }
 
 async function abrirDelHistorial(h, modo) {
+  alternarHistorial(false);
   if (pestanas.some((p) => p.id === h.id)) { irPestana(h.id); return; }
   const archivo = await leerArchivoGuardado(h.id);
   if (!archivo) {
@@ -2527,11 +2538,12 @@ async function abrirDelHistorial(h, modo) {
   irPestana(h.id, archivo);
 }
 
+// El historial va en su propia página (ventana aparte), para no desordenar la de la canción
 function alternarHistorial(mostrar) {
-  const el = $('historial');
-  el.hidden = mostrar === undefined ? !el.hidden : !mostrar;
-  $('verHistorial').classList.toggle('active', !el.hidden);
-  if (!el.hidden) pintarHistorial();
+  const d = $('historial');
+  const abrir = mostrar === undefined ? !d.open : mostrar;
+  if (abrir && !d.open) { pintarHistorial(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  else if (!abrir && d.open) { if (d.close) d.close(); else d.removeAttribute('open'); }
 }
 
 // Al abrir la app: vuelve a las pestañas que tenías (o pasa la "última canción" vieja a una pestaña)
@@ -3836,7 +3848,7 @@ document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
   if ((tag === 'input' && e.target.type !== 'range' && e.target.type !== 'checkbox') || tag === 'textarea') return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (dialogo.open || $('ritmoDialogo').open) return;
+  if (dialogo.open || $('ritmoDialogo').open || $('historial').open) return;
   const k = e.key;
   if (k === ' ') { e.preventDefault(); alternar(); }
   else if ((k === 'p' || k === 'P') && !cancion) alternarPartitura();
