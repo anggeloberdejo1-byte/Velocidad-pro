@@ -231,6 +231,15 @@
   .rep-btn { flex: none; font-size: 13px; padding: 7px 11px; }
   #masCancion { font-size: 16px; padding: 5px 12px; }
   .ajustes.historial { width: min(620px, calc(100vw - 24px)); }
+  .rep-engrane { position: relative; }
+  .rep-cuenta {
+    position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 9px; background: var(--brass); color: var(--ink);
+    font: 700 11px/18px 'IBM Plex Mono', monospace; text-align: center;
+  }
+  .rep-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .rep-titulo .settings-section-title { margin: 0; }
+  .historial li.activa .h-nombre { color: var(--brass); font-weight: 700; }
   .historial-nota { margin: 0 0 10px; font-size: 13px; color: var(--parchment-dim); }
   .historial ul { list-style: none; margin: 0; padding: 0; }
   .historial li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--surface-2); }
@@ -958,6 +967,10 @@
         <p class="subtitle" data-i18n="subtitulo">Baja la velocidad sin cambiar el tono. Para sacar canciones y estudiarlas a tu ritmo.</p>
       </div>
       <div class="botones-cabeza">
+ <button class="engrane rep-engrane" id="verHistorial" type="button" data-tip="tipRepertorio" data-i18n-aria="repertorio" aria-label="Repertorio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+        <span class="rep-cuenta" id="repCuenta" hidden></span>
+      </button>
       <button class="engrane" id="btnPartitura" type="button" data-tip="tipPartitura" aria-pressed="false" data-i18n-aria="partitura" aria-label="Partitura">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="10" cy="17" r="1.6"/><path d="M11.6 17v-6l3.4-1"/></svg>
       </button>
@@ -996,11 +1009,6 @@
   </dialog>
 
   <section class="panel">
-    <div class="repertorio" id="repertorio" hidden>
-      <div class="pestanas-canciones" id="pestanasCanciones" role="tablist" aria-label="Repertorio"></div>
-      <button class="chip rep-btn" id="masCancion" type="button" data-tip="tipMasCancion" aria-label="+">+</button>
-      <button class="chip rep-btn" id="verHistorial" type="button" data-tip="tipHistorial" data-i18n="historial">Historial</button>
-    </div>
     <label class="abrir" id="zona">
       <input type="file" id="archivo" accept="audio/*,video/*,.mp3,.m4a,.wav,.flac,.ogg,.aac,.mp4,.mov" multiple hidden>
       <span class="abrir-titulo" data-i18n="abrir">Abrir canción</span>
@@ -1359,12 +1367,22 @@
 <div class="globo" id="globo" aria-hidden="true"></div>
 <dialog class="ajustes historial" id="historial">
   <div class="ajustes-cabeza">
-    <h2 data-i18n="historial">Historial</h2>
+    <h2 data-i18n="repertorio">Repertorio</h2>
     <button class="boton" id="cerrarHistorial" type="button" data-i18n="cerrar">Cerrar</button>
   </div>
   <div class="ajustes-cuerpo">
-    <p class="historial-nota" data-i18n="historialNota">Las últimas canciones que abriste. Toca el nombre para abrirla en la pestaña donde estás, o «+ Pestaña» para abrirla aparte.</p>
-    <ul id="listaHistorial"></ul>
+    <div class="settings-section">
+      <div class="rep-titulo">
+        <p class="settings-section-title" data-i18n="abiertasT">Canciones abiertas</p>
+        <button class="chip" id="masCancion" type="button" data-tip="tipMasCancion" data-i18n="abrirVarias">+ Abrir canciones</button>
+      </div>
+      <ul id="pestanasCanciones" aria-label="Repertorio"></ul>
+    </div>
+    <div class="settings-section">
+      <p class="settings-section-title" data-i18n="historial">Historial</p>
+      <p class="historial-nota" data-i18n="historialNota">Las últimas canciones que abriste. Toca el nombre para cambiar la que suena por esa, o «+ Agregar» para sumarla a tus canciones abiertas.</p>
+      <ul id="listaHistorial"></ul>
+    </div>
   </div>
 </dialog>
 <dialog class="ajustes ritmo-dialogo" id="ritmoDialogo">
@@ -1643,15 +1661,18 @@ const TEXTOS = {
     abrirSub: 'o arrástrala aquí · mp3, m4a, wav, flac o video · puedes subir varias a la vez',
     historial: 'Historial',
     historialTitulo: 'Canciones recientes',
-    historialNota: 'Las últimas canciones que abriste. Toca el nombre para abrirla en la pestaña donde estás, o «+ Pestaña» para abrirla aparte.',
+    repertorio: 'Repertorio', abiertasT: 'Canciones abiertas', abrirVarias: '+ Abrir canciones', aqui: 'aquí',
+    sinAbiertas: 'No hay canciones abiertas.',
+    tipRepertorio: 'Repertorio: tus canciones abiertas y el historial · [ y ] cambian de canción',
+    historialNota: 'Las últimas canciones que abriste. Toca el nombre para cambiar la que suena por esa, o «+ Agregar» para sumarla a tus canciones abiertas.',
     historialVacio: 'Todavía no has abierto canciones.',
     hAqui: 'Abrir aquí',
-    hNueva: '+ Pestaña',
+    hNueva: '+ Agregar',
     hAbierta: 'abierta',
     hQuitar: 'Quitar del historial',
-    tipMasCancion: 'Abrir canciones en pestañas nuevas (puedes elegir varias a la vez) · [ y ] cambian de pestaña',
+    tipMasCancion: 'Abrir más canciones (puedes elegir varias a la vez)',
     tipHistorial: 'Canciones que abriste antes',
-    tipCambiar: 'Cambiar la canción de esta pestaña',
+    tipCambiar: 'Cambiar esta canción por otra',
     noEncontrada: 'Ya no está guardada; ábrela de nuevo',
     nCanciones: ' canciones abiertas',
     bpmOriginal: 'BPM original',
@@ -1767,15 +1788,18 @@ const TEXTOS = {
     abrirSub: 'or drop it here · mp3, m4a, wav, flac or video · you can add several at once',
     historial: 'History',
     historialTitulo: 'Recent songs',
-    historialNota: 'The last songs you opened. Tap a name to open it in the current tab, or “+ Tab” to open it separately.',
+    repertorio: 'Repertoire', abiertasT: 'Open songs', abrirVarias: '+ Open songs', aqui: 'here',
+    sinAbiertas: 'No songs open.',
+    tipRepertorio: 'Repertoire: your open songs and history · [ and ] switch songs',
+    historialNota: 'The last songs you opened. Tap a name to replace the current song with it, or “+ Add” to add it to your open songs.',
     historialVacio: 'You have not opened any songs yet.',
     hAqui: 'Open here',
-    hNueva: '+ Tab',
+    hNueva: '+ Add',
     hAbierta: 'open',
     hQuitar: 'Remove from history',
-    tipMasCancion: 'Open songs in new tabs (you can pick several at once) · [ and ] switch tabs',
+    tipMasCancion: 'Open more songs (you can pick several at once)',
     tipHistorial: 'Songs you opened before',
-    tipCambiar: 'Change the song in this tab',
+    tipCambiar: 'Replace this song with another',
     noEncontrada: 'Not saved anymore; open it again',
     nCanciones: ' songs open',
     bpmOriginal: 'original BPM',
@@ -2427,33 +2451,47 @@ function pasarPestana(dir) {
   irPestana(sig.id);
 }
 
+// Las canciones abiertas van en la página del Repertorio (botón de lista arriba)
 function pintarPestanas() {
-  const hay = pestanas.length > 0 || historial.length > 0;
-  $('repertorio').hidden = !hay;
-  const caja = $('pestanasCanciones');
-  caja.innerHTML = '';
+  const cuenta = $('repCuenta');
+  cuenta.hidden = pestanas.length < 2;
+  cuenta.textContent = pestanas.length;
+  const ul = $('pestanasCanciones');
+  ul.innerHTML = '';
+  if (!pestanas.length) {
+    const li = document.createElement('li');
+    li.className = 'historial-vacio';
+    li.textContent = t('sinAbiertas');
+    ul.appendChild(li);
+    return;
+  }
   pestanas.forEach((p, i) => {
-    const el = document.createElement('div');
-    el.className = 'pestana-cancion' + (p.id === pestanaActiva ? ' activa' : '');
+    const li = document.createElement('li');
+    const activa = p.id === pestanaActiva;
+    if (activa) li.className = 'activa';
+    const num = document.createElement('span');
+    num.className = 'h-num';
+    num.textContent = i + 1;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'pc-nombre';
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', p.id === pestanaActiva ? 'true' : 'false');
-    b.title = sinExt(p.nombre);
-    const n = document.createElement('span');
-    n.className = 'pc-num';
-    n.textContent = i + 1;
-    b.append(n, document.createTextNode(sinExt(p.nombre)));
-    b.addEventListener('click', () => { if (p.id !== pestanaActiva || !cancion) irPestana(p.id); });
+    b.className = 'h-nombre';
+    b.textContent = sinExt(p.nombre);
+    b.addEventListener('click', () => { alternarHistorial(false); if (!activa || !cancion) irPestana(p.id); });
+    li.append(num, b);
+    if (activa) {
+      const m = document.createElement('span');
+      m.className = 'h-abierta';
+      m.textContent = '● ' + t('aqui');
+      li.appendChild(m);
+    }
     const x = document.createElement('button');
     x.type = 'button';
-    x.className = 'pc-cerrar';
+    x.className = 'chip';
     x.textContent = '×';
-    x.setAttribute('aria-label', '× ' + sinExt(p.nombre));
-    x.addEventListener('click', () => cerrarPestana(p.id));
-    el.append(b, x);
-    caja.appendChild(el);
+    x.setAttribute('aria-label', t('cerrar') + ' ' + sinExt(p.nombre));
+    x.addEventListener('click', () => { cerrarPestana(p.id); pintarHistorial(); });
+    li.appendChild(x);
+    ul.appendChild(li);
   });
 }
 
@@ -2542,7 +2580,7 @@ async function abrirDelHistorial(h, modo) {
 function alternarHistorial(mostrar) {
   const d = $('historial');
   const abrir = mostrar === undefined ? !d.open : mostrar;
-  if (abrir && !d.open) { pintarHistorial(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  if (abrir && !d.open) { pintarPestanas(); pintarHistorial(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   else if (!abrir && d.open) { if (d.close) d.close(); else d.removeAttribute('open'); }
 }
 
@@ -3738,7 +3776,7 @@ function ponerReferencia(hz) {
 $('archivo').addEventListener('change', (e) => { abrirArchivos(e.target.files, modoAbrir); e.target.value = ''; modoAbrir = 'nueva'; });
 $('zona').addEventListener('click', () => { modoAbrir = 'nueva'; });
 $('cambiar').addEventListener('click', () => { modoAbrir = 'cambiar'; $('archivo').click(); });
-$('masCancion').addEventListener('click', () => { modoAbrir = 'nueva'; $('archivo').click(); });
+$('masCancion').addEventListener('click', () => { alternarHistorial(false); modoAbrir = 'nueva'; $('archivo').click(); });
 $('verHistorial').addEventListener('click', () => alternarHistorial());
 $('cerrarHistorial').addEventListener('click', () => alternarHistorial(false));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { anotarPosicion(); guardarCancionYa(); } });
