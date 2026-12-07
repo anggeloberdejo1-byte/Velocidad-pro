@@ -1703,7 +1703,7 @@ const TEXTOS = {
     tipAtras: 'Atrás 5 s · tecla [←]   ·   [Shift]+[←] = 1 s',
     tipAdelante: 'Adelante 5 s · tecla [→]   ·   [Shift]+[→] = 1 s',
     tipLoop: 'Poner o quitar el loop A–B (quitado, la canción sigue de largo) · tecla [L]',
-    tipZoom: 'Acercar / ver toda la onda · tecla [Z]',
+    tipZoom: 'Acercar / ver toda la onda · tecla [F]',
     tipTap: 'Toca al pulso para medir el BPM · tecla [T]',
     tipMenos: 'Baja 1 % · la tecla [↓] baja 5 %',
     tipMas: 'Sube 1 % · la tecla [↑] sube 5 %',
@@ -1819,7 +1819,7 @@ const TEXTOS = {
     tipAtras: 'Back 5 s · [←] key   ·   [Shift]+[←] = 1 s',
     tipAdelante: 'Forward 5 s · [→] key   ·   [Shift]+[→] = 1 s',
     tipLoop: 'Turn the A–B loop on or off (off, the song keeps going) · [L] key',
-    tipZoom: 'Zoom in / see the whole wave · [Z] key',
+    tipZoom: 'Zoom in / see the whole wave · [F] key',
     tipTap: 'Tap along to measure the BPM · [T] key',
     tipMenos: 'Down 1 % · the [↓] key goes down 5 %',
     tipMas: 'Up 1 % · the [↑] key goes up 5 %',
@@ -3796,7 +3796,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'a' || k === 'A') marcar('a');
   else if (k === 'b' || k === 'B') marcar('b');
   else if (k === 'l' || k === 'L') alternarLoop();
-  else if (k === 'z' || k === 'Z') alternarZoom();
+  else if (k === 'f' || k === 'F') alternarZoom();
   else if (k === '+' || k === '=') cambiarZoom(1);
   else if (k === '-' || k === '_') cambiarZoom(-1);
   else if (k === 'R' && e.shiftKey) borrarRitmo();
