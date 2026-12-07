@@ -728,7 +728,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .ritmo-dialogo { width: min(380px, calc(100vw - 24px)); }
+  .ritmo-dialogo { width: min(400px, calc(100vw - 24px)); }
+  .partes-rapidas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .partes-rapidas .chip { font-size: 13px; padding: 7px 10px; }
+  .s-compas { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: var(--parchment); white-space: nowrap; }
+  @media (max-width: 520px) {
+    .secciones li.corte-li, .secciones li.ritmo-li { flex-wrap: wrap; row-gap: 2px; }
+    .secciones li .s-compas { order: 9; flex-basis: 100%; padding-left: 6px; color: var(--parchment-dim); }
+  }
+  .estructura-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .estructura-fila p { margin: 0; flex: 1 1 220px; font-size: 13px; color: var(--parchment-dim); }
+  .estructura-botones { display: flex; gap: 8px; }
   .ritmo-dialogo input { width: 100%; font-size: 17px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--surface-2); background: var(--bg); color: var(--parchment); }
   .secciones li.ritmo-li input { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ritmo); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
   .secciones li.ritmo-li input:hover, .secciones li.ritmo-li input:focus { border-color: var(--surface-2); background: var(--bg); }
@@ -1207,6 +1217,16 @@
       <span class="tempo-label" data-i18n="ritmosT">Ritmos marcados</span>
       <ul class="secciones" id="listaRitmos"></ul>
     </div>
+    <div class="bloque">
+      <span class="tempo-label" data-i18n="estructuraT">Estructura</span>
+      <div class="estructura-fila" style="margin-top:10px">
+        <p id="estructuraNota" data-i18n="estructuraNota">Todo lo que marcaste (partes, ritmos, cortes, clave y tu entrada) con su número de compás.</p>
+        <div class="estructura-botones">
+          <button class="boton" id="copiarEstructura" type="button" data-i18n="copiarEstructura" data-tip="tipCopiarEstructura">Copiar</button>
+          <button class="boton principal" id="exportarEstructura" type="button" data-i18n="exportarEstructura" data-tip="tipExportarEstructura">Exportar estructura</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Subida progresiva -->
@@ -1332,6 +1352,7 @@
     <div class="ajustes-cabeza"><h2 data-i18n="ritmoNombreT">¿Qué ritmo es?</h2></div>
     <div class="ajustes-cuerpo">
       <input type="text" id="ritmoNombre" maxlength="30" list="ritmosSugeridos" autocomplete="off" data-i18n-ph="ritmoPh" placeholder="Ej. Mambo, Moña, Guaguancó">
+      <div class="partes-rapidas" id="partesRapidas"></div>
       <div class="fila" style="margin-top:14px;justify-content:flex-end">
         <button class="boton" type="button" id="ritmoCancelar" data-i18n="sinNombre">Sin nombre</button>
         <button class="boton principal" type="submit" data-i18n="guardar">Guardar</button>
@@ -1667,7 +1688,14 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
-    ritmoBtn: 'Ritmo', ritmosT: 'Ritmos marcados', ritmoNombreT: '¿Qué ritmo es?', ritmoPh: 'Ej. Mambo, Moña, Guaguancó', sinNombre: 'Sin nombre',
+    estructuraT: 'Estructura', estructuraNota: 'Todo lo que marcaste (partes, ritmos, cortes, clave y tu entrada) con su número de compás.',
+    copiarEstructura: 'Copiar', exportarEstructura: 'Exportar estructura',
+    tipCopiarEstructura: 'Copia la estructura como texto, para pegarla donde quieras',
+    tipExportarEstructura: 'Baja un archivo con la estructura y los compases, para pasarlo al transcriptor',
+    estructuraCopiada: 'Estructura copiada', estructuraVacia: 'Todavía no has marcado nada', sinCompases: 'Sin BPM no se pueden contar los compases',
+    compasAbrev: 'c.', compasesN: '{n} compases', compas1: '1 compás', anacrusa: 'antes del c.1', partesT: 'Partes',
+    eEntro: 'Entro yo', eClave: 'Clave', eEntraEn: 'entra en el tiempo {n}',
+    ritmoBtn: 'Ritmo', ritmosT: 'Ritmos y partes', ritmoNombreT: '¿Qué ritmo o parte es?', ritmoPh: 'Ej. Mambo, Moña, Guaguancó', sinNombre: 'Sin nombre',
     ritmoInicio: 'Empieza el ritmo. Toca «Ritmo» (o R) otra vez donde termina.', ritmoGuardado: 'Ritmo guardado: {n}', ritmoBorrado: 'Ritmo borrado',
     ritmoCancelado: 'Ritmo cancelado', sinRitmosBorrar: 'No hay ritmos para borrar', ritmoSinNombre: 'Ritmo', finRitmo: 'Fin del ritmo',
     sinRitmos: 'Todavía no hay ritmos. Toca «Ritmo» (o la tecla R) donde empieza y otra vez donde termina, y escríbele el nombre.',
@@ -1783,7 +1811,14 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
-    ritmoBtn: 'Rhythm', ritmosT: 'Marked rhythms', ritmoNombreT: 'Which rhythm is it?', ritmoPh: 'E.g. Mambo, Moña, Guaguancó', sinNombre: 'No name',
+    estructuraT: 'Structure', estructuraNota: 'Everything you marked (parts, rhythms, breaks, clave and your entrance) with its bar number.',
+    copiarEstructura: 'Copy', exportarEstructura: 'Export structure',
+    tipCopiarEstructura: 'Copy the structure as text, to paste it anywhere',
+    tipExportarEstructura: 'Download a file with the structure and bars, to pass it to the transcriber',
+    estructuraCopiada: 'Structure copied', estructuraVacia: 'You have not marked anything yet', sinCompases: 'Without BPM the bars cannot be counted',
+    compasAbrev: 'm.', compasesN: '{n} bars', compas1: '1 bar', anacrusa: 'before m.1', partesT: 'Parts',
+    eEntro: 'I come in', eClave: 'Clave', eEntraEn: 'comes in on beat {n}',
+    ritmoBtn: 'Rhythm', ritmosT: 'Rhythms and parts', ritmoNombreT: 'Which rhythm or part is it?', ritmoPh: 'E.g. Mambo, Moña, Guaguancó', sinNombre: 'No name',
     ritmoInicio: 'Rhythm started. Tap “Rhythm” (or R) again where it ends.', ritmoGuardado: 'Rhythm saved: {n}', ritmoBorrado: 'Rhythm deleted',
     ritmoCancelado: 'Rhythm canceled', sinRitmosBorrar: 'No rhythms to delete', ritmoSinNombre: 'Rhythm', finRitmo: 'End rhythm',
     sinRitmos: 'No rhythms yet. Tap “Rhythm” (or the R key) where it starts and again where it ends, then type its name.',
@@ -3137,6 +3172,7 @@ function actualizarPlay() {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = sonando ? 'playing' : 'paused';
 }
 function actualizarTodo() {
+  if (typeof repintarSiCambianCompases === 'function') repintarSiCambianCompases();
   $('bpmOrig').textContent = bpm ? bpm : '—';
   $('bpmMitad').disabled = $('bpmDoble').disabled = !bpm;
   if (cancion) $('tTotal').textContent = fmt(cancion.dur, false);
@@ -4224,6 +4260,7 @@ function ponerEntrada(cambios) {
   actualizarEntradaUI();
 }
 function actualizarEntradaUI() {
+  repintarSiCambianCompases();
   $('entradaCaja').hidden = !cuentaOn;
   const c = entrada.compas;
   const caja = $('entradaTiempo');
@@ -4330,12 +4367,13 @@ function pintarCortes() {
     const n = document.createElement('span'); n.className = 's-nombre'; n.textContent = t('corteN').replace('{n}', i + 1);
     const tt = document.createElement('span'); tt.className = 's-tiempo';
     tt.textContent = fmt(c.a / cancion.sr) + '–' + fmt(c.b / cancion.sr);
+    const cm = document.createElement('span'); cm.className = 's-compas'; cm.textContent = etiquetaCompas(c.a, c.b);
     const ir = document.createElement('button'); ir.className = 'chip'; ir.type = 'button'; ir.textContent = t('ir');
     ir.onclick = () => irA(c.a - Math.round(cancion.sr * unCompas())); // un compás antes, para llegar preparado
     const borrar = document.createElement('button'); borrar.className = 'chip'; borrar.type = 'button'; borrar.textContent = '✕';
     borrar.setAttribute('aria-label', t('borrar') + ' ' + n.textContent);
     borrar.onclick = () => borrarCorte(i);
-    li.append(n, tt, ir, borrar);
+    li.append(n, cm, tt, ir, borrar);
     ul.appendChild(li);
   });
 }
@@ -4433,6 +4471,118 @@ $('btnCorte').addEventListener('click', marcarCorte);
  * Moña…). Mientras estás adentro se ve el nombre arriba a la derecha, y
  * un compás antes avisa «MAMBO EN 4…1». Shift+R borra el que estás.
  * ===================================================================== */
+// Partes de la estructura que se ponen con un toque (como en las partituras)
+const PARTES = ['Intro', 'Parte A', 'Parte B', 'Parte C', 'Coro', 'Mambo', 'Moña', 'Puente', 'Solo', 'Coda', 'Final'];
+
+/* ---- Compases: con el BPM, los pulsos por compás y dónde entra el tema ---- */
+// Segundo donde empieza el compás 1 (si el tema entra en el 3, lo de antes es anacrusa)
+function inicioCompas1() {
+  if (!bpm || entrada.inicio == null) return null;
+  const pulso = 60 / bpm, c = entrada.compas || 4, ti = entrada.tiempo || 1;
+  return ti <= 1 ? entrada.inicio : entrada.inicio + (c - ti + 1) * pulso;
+}
+// Número de compás de una muestra (0 = antes del compás 1), o null si no se puede contar
+function compasDe(muestra) {
+  const t1 = inicioCompas1();
+  if (t1 == null || !cancion) return null;
+  const pulso = 60 / bpm, dur = (entrada.compas || 4) * pulso;
+  const t = muestra / cancion.sr;
+  return Math.max(0, Math.floor((t - t1 + pulso * 0.25) / dur) + 1);
+}
+// Cuántos compases dura un pedazo (redondeado; mínimo 1)
+function compasesDe(a, b) {
+  if (!bpm || !cancion) return null;
+  const dur = (entrada.compas || 4) * 60 / bpm;
+  return Math.max(1, Math.round((b - a) / cancion.sr / dur));
+}
+const textoCompas = (m) => (m == null ? '' : m === 0 ? t('anacrusa') : t('compasAbrev') + m);
+const textoCompases = (n) => (n == null ? '' : n === 1 ? t('compas1') : t('compasesN').replace('{n}', n));
+// Etiqueta corta para las listas: «c.41 · 8 compases»
+function etiquetaCompas(a, b) {
+  const m = compasDe(a);
+  if (m == null) return '';
+  return textoCompas(m) + (b != null ? ' · ' + textoCompases(compasesDe(a, b)) : '');
+}
+var firmaCompases = ''; // var: se usa desde actualizarTodo antes de llegar aquí
+function repintarSiCambianCompases() {
+  const f = [bpm, entrada.inicio, entrada.tiempo, entrada.compas].join('|');
+  if (f === firmaCompases) return;
+  firmaCompases = f;
+  if (cancion) { pintarCortes(); pintarRitmos(); }
+}
+
+/* ---- Exportar la estructura ---- */
+function armarEstructura() {
+  if (!cancion) return null;
+  const sr = cancion.sr;
+  const seg = (m) => Math.round(m / sr * 100) / 100;
+  const marcas = [];
+  ritmos.forEach((r) => {
+    const esParte = PARTES.some((p) => p.toLowerCase() === (r.nombre || '').toLowerCase());
+    marcas.push({ tipo: esParte ? 'parte' : 'ritmo', nombre: r.nombre || '', inicio: seg(r.a), fin: seg(r.b), compas: compasDe(r.a), compases: compasesDe(r.a, r.b) });
+  });
+  cortes.forEach((c, i) => marcas.push({ tipo: 'corte', nombre: t('corteN').replace('{n}', i + 1), inicio: seg(c.a), fin: seg(c.b), compas: compasDe(c.a), compases: compasesDe(c.a, c.b) }));
+  claves.forEach((c) => marcas.push({ tipo: 'clave', nombre: c.v, inicio: seg(c.s), compas: compasDe(c.s) }));
+  if (entro != null) marcas.push({ tipo: 'entro', nombre: t('eEntro'), inicio: seg(entro), compas: compasDe(entro) });
+  marcas.sort((p, q) => p.inicio - q.inicio || (p.tipo === 'parte' ? -1 : 0));
+  return {
+    app: 'Velocidad Pro', formato: 'estructura', version: 1,
+    cancion: sinExt(cancion.nombre), duracion: seg(cancion.len),
+    bpm: bpm ? Math.round(bpm * 10) / 10 : null,
+    pulsosPorCompas: entrada.compas || 4,
+    entraEnTiempo: entrada.tiempo || 1,
+    primerGolpe: entrada.inicio != null ? Math.round(entrada.inicio * 100) / 100 : null,
+    inicioCompas1: inicioCompas1() != null ? Math.round(inicioCompas1() * 100) / 100 : null,
+    marcas,
+  };
+}
+function estructuraEnTexto(e) {
+  const lineas = [];
+  let cab = e.cancion;
+  if (e.bpm) cab += ' — ' + e.bpm + ' BPM · ' + e.pulsosPorCompas + '/4';
+  if (e.entraEnTiempo > 1) cab += ' · ' + t('eEntraEn').replace('{n}', e.entraEnTiempo);
+  lineas.push(cab, '');
+  const ancho = Math.max(4, ...e.marcas.map((m) => textoCompas(m.compas).length));
+  e.marcas.forEach((m) => {
+    let nombre = m.nombre || t('ritmoSinNombre');
+    if (m.tipo === 'clave') nombre = t('eClave') + ' ' + m.nombre;
+    if (m.tipo === 'corte') nombre = nombre.toUpperCase();
+    let l = textoCompas(m.compas).padEnd(ancho) + '  ' + fmt(m.inicio, false).padStart(5) + '  ' + nombre;
+    if (m.compases) l += '  (' + textoCompases(m.compases) + ')';
+    lineas.push(l);
+  });
+  return lineas.join('\n');
+}
+function exportarEstructura() {
+  const e = armarEstructura();
+  if (!e) return;
+  if (!e.marcas.length) { aviso(t('estructuraVacia')); return; }
+  e.texto = estructuraEnTexto(e);
+  const blob = new Blob([JSON.stringify(e, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = e.cancion + ' (estructura).json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  if (!e.bpm) aviso(t('sinCompases')); else aviso(t('listo'));
+}
+async function copiarEstructura() {
+  const e = armarEstructura();
+  if (!e) return;
+  if (!e.marcas.length) { aviso(t('estructuraVacia')); return; }
+  const txt = estructuraEnTexto(e);
+  try { await navigator.clipboard.writeText(txt); }
+  catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e2) {}
+    ta.remove();
+  }
+  aviso(t('estructuraCopiada'));
+}
+
 const RITMOS_BASE = ['Mambo', 'Moña', 'Montuno', 'Coro', 'Coro-pregón', 'Son', 'Guaguancó', 'Bomba', 'Songo', 'Cha-cha-chá', 'Bolero', 'Guajira', 'Danzón', 'Pilón', 'Mozambique', 'Merengue', 'Bachata', 'Timba'];
 let ritmoPendiente = null;
 function marcarRitmo() {
@@ -4454,7 +4604,17 @@ function marcarRitmo() {
   pedirNombreRitmo();
 }
 function pedirNombreRitmo() {
-  const nombres = new Set(RITMOS_BASE);
+  const nombres = new Set(PARTES.concat(RITMOS_BASE));
+  const caja = $('partesRapidas');
+  caja.innerHTML = '';
+  PARTES.forEach((nombre) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = nombre;
+    b.addEventListener('click', () => { $('ritmoNombre').value = nombre; cerrarNombreRitmo(true); });
+    caja.appendChild(b);
+  });
   ritmos.forEach((r) => r.nombre && nombres.add(r.nombre));
   $('ritmosSugeridos').innerHTML = '';
   nombres.forEach((n) => { const o = document.createElement('option'); o.value = n; $('ritmosSugeridos').appendChild(o); });
@@ -4473,6 +4633,8 @@ function cerrarNombreRitmo(guardar) {
   pintarRitmos();
   aviso(t('ritmoGuardado').replace('{n}', n || t('ritmoSinNombre')));
 }
+$('exportarEstructura').addEventListener('click', exportarEstructura);
+$('copiarEstructura').addEventListener('click', copiarEstructura);
 $('ritmoForm').addEventListener('submit', (e) => { e.preventDefault(); cerrarNombreRitmo(true); });
 $('ritmoCancelar').addEventListener('click', () => cerrarNombreRitmo(false));
 $('ritmoDialogo').addEventListener('cancel', (e) => { e.preventDefault(); cerrarNombreRitmo(false); });
@@ -4517,12 +4679,13 @@ function pintarRitmos() {
     n.addEventListener('keydown', (e) => { if (e.key === 'Enter') n.blur(); });
     const tt = document.createElement('span'); tt.className = 's-tiempo';
     tt.textContent = fmt(c.a / cancion.sr, false) + '–' + fmt(c.b / cancion.sr, false);
+    const cm = document.createElement('span'); cm.className = 's-compas'; cm.textContent = etiquetaCompas(c.a, c.b);
     const ir = document.createElement('button'); ir.className = 'chip'; ir.type = 'button'; ir.textContent = t('ir');
     ir.onclick = () => irA(c.a - Math.round(cancion.sr * unCompas()));
     const borrar = document.createElement('button'); borrar.className = 'chip'; borrar.type = 'button'; borrar.textContent = '✕';
     borrar.setAttribute('aria-label', t('borrar') + ' ' + (c.nombre || t('ritmoSinNombre')));
     borrar.onclick = () => borrarRitmo(i);
-    li.append(n, tt, ir, borrar);
+    li.append(n, cm, tt, ir, borrar);
     ul.appendChild(li);
   });
 }
