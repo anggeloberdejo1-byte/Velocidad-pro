@@ -711,6 +711,18 @@
   /* ---- R: ritmos marcados ---- */
   #btnRitmo { color: var(--ritmo); border-color: var(--ritmo); }
   #btnRitmo.abierto { background: var(--ritmo); color: #fff; }
+  /* Letrero de arriba: lo que está sonando ahora (nombre del ritmo o parte, corte) */
+  .entro-grupo { flex: 1 1 auto; min-width: 0; }
+  .entro-grupo > * { flex: none; }
+  #btnRitmo { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; min-width: 0; overflow: hidden; }
+  #btnRitmo span { flex: 0 1 auto; min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clave-botones { flex: none; }
+  .clave-botones button { white-space: nowrap; }
+  #btnRitmo.dentro, #btnCorteArriba.dentro { font-weight: 700; }
+  #btnRitmo.dentro:not(.abierto) { background: color-mix(in srgb, var(--ritmo) 16%, transparent); }
+  #btnCorteArriba { color: var(--corte); border-color: var(--corte); }
+  #btnCorteArriba.dentro:not(.abierto) { background: color-mix(in srgb, var(--corte) 16%, transparent); }
+  #btnCorteArriba.abierto { background: var(--corte); color: #fff; }
   .corte-aviso.ritmo { background: var(--ritmo); }
   .ritmo-actual {
     position: absolute;
@@ -742,7 +754,11 @@
   .ritmo-dialogo input { width: 100%; font-size: 17px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--surface-2); background: var(--bg); color: var(--parchment); }
   .secciones li.ritmo-li input { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ritmo); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
   .secciones li.ritmo-li input:hover, .secciones li.ritmo-li input:focus { border-color: var(--surface-2); background: var(--bg); }
-  @media (max-width: 520px) { #btnEntro span, #btnRitmo span { display: none; } }
+  @media (max-width: 520px) {
+    #btnEntro span, #btnCorteArriba span, #btnRitmo:not(.dentro):not(.abierto) span { display: none; }
+    #btnRitmo span { max-width: none; }
+    .clave-fila .clave-titulo { display: none; }
+  }
   @media (min-width: 900px) and (hover: hover) { .ritmo-actual { font-size: 16px; } }
 
   /* ---- Velocidad pequeña arriba de la onda ---- */
@@ -1029,7 +1045,8 @@
     <div class="clave-fila">
       <div class="entro-grupo">
         <button class="chip" type="button" id="btnEntro" data-tip="tipEntro" data-i18n-aria="entroBtn" aria-label="Entro"><b>E</b> <span data-i18n="entroBtn">Entro</span></button>
-        <button class="chip" type="button" id="btnRitmo" data-tip="tipRitmo" data-i18n-aria="ritmoBtn" aria-label="Ritmo"><b>R</b> <span data-i18n="ritmoBtn">Ritmo</span></button>
+        <button class="chip" type="button" id="btnRitmo" data-tip="tipRitmo" data-i18n-aria="ritmoBtn" aria-label="Ritmo"><b>R</b> <span>Ritmo</span></button>
+        <button class="chip" type="button" id="btnCorteArriba" data-tip="tipCorte" data-i18n-aria="corteBtn" aria-label="Corte"><b>C</b> <span>Corte</span></button>
         <button class="chip" type="button" id="entroQuitar" data-tip="tipEntroQuitar" data-i18n-aria="entroQuitar" aria-label="Quitar la E" hidden>✕</button>
       </div>
       <span class="clave-titulo" data-i18n="clave">Clave</span>
@@ -1043,7 +1060,6 @@
       <canvas id="onda"></canvas>
       <div class="onda-vacia" id="ondaVacia" data-i18n="ondaVacia">Abre una canción para empezar</div>
       <div class="corte-aviso" id="corteAviso" hidden></div>
-      <div class="ritmo-actual" id="ritmoActual" hidden></div>
     </div>
     <div class="mapa" id="mapa" hidden data-tip="tipMapa">
       <div class="mapa-ventana" id="mapaVentana"></div>
@@ -2166,6 +2182,8 @@ async function cargarArchivo(archivo, esUltima) {
     claves = (guardado && guardado.claves) || [];
     entro = guardado && guardado.entro != null ? guardado.entro : null;
     ritmos = (guardado && guardado.ritmos) || [];
+    ordenMarcas = (guardado && guardado.orden) || ordenPorTiempo();
+    aplicarOrdenBotones();
     ritmoAbierto = null;
     pintarEntroBoton();
     corteAbierto = null;
@@ -2222,13 +2240,13 @@ function guardarCancionYa() {
   if (!guardarTimer || !cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = null;
-  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos });
+  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos, orden: ordenMarcas });
 }
 function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => {
-    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos });
+    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entro, ritmos, orden: ordenMarcas });
   }, 300);
 }
 
@@ -4317,6 +4335,7 @@ $('entradaProbar').addEventListener('click', () => {
  * ===================================================================== */
 function marcarCorte() {
   if (!cancion) return;
+  usarMarca('c');
   if (corteAbierto == null) {
     corteAbierto = pos;
     aviso(t('corteInicio'));
@@ -4352,6 +4371,8 @@ function pintarCortes() {
   const btn = $('btnCorte');
   btn.textContent = corteAbierto != null ? t('cerrarCorte') : t('corteBtn');
   btn.classList.toggle('abierto', corteAbierto != null);
+  letreroVisto = null;
+  pintarRitmoActual();
   const ul = $('listaCortes');
   ul.innerHTML = '';
   if (!cancion || !cortes.length) {
@@ -4587,6 +4608,7 @@ const RITMOS_BASE = ['Mambo', 'Moña', 'Montuno', 'Coro', 'Coro-pregón', 'Son',
 let ritmoPendiente = null;
 function marcarRitmo() {
   if (!cancion) return;
+  usarMarca('r');
   if (ritmoAbierto == null) {
     ritmoAbierto = pos;
     aviso(t('ritmoInicio'));
@@ -4656,9 +4678,8 @@ function borrarRitmo(i) {
   aviso(t('ritmoBorrado'));
 }
 function pintarRitmos() {
-  const btn = $('btnRitmo');
-  btn.querySelector('span').textContent = ritmoAbierto != null ? t('finRitmo') : t('ritmoBtn');
-  btn.classList.toggle('abierto', ritmoAbierto != null);
+  letreroVisto = null;
+  pintarRitmoActual();
   const ul = $('listaRitmos');
   ul.innerHTML = '';
   if (!cancion || !ritmos.length) {
@@ -4734,15 +4755,51 @@ function pintarRitmosBordes(W, H, dpr) {
     g2.globalAlpha = 1;
   }
 }
-let ritmoVisto = null;
-function pintarRitmoActual() {
-  const r = cancion ? ritmos.find((c) => pos >= c.a && pos <= c.b) : null;
-  const texto = r ? '♪ ' + (r.nombre || t('ritmoSinNombre')) : '';
-  if (texto === ritmoVisto) return;
-  ritmoVisto = texto;
-  $('ritmoActual').hidden = !texto;
-  $('ritmoActual').textContent = texto;
+/* ---- Orden de los botones E / R / C: en el orden en que los vas usando en cada canción ---- */
+var ordenMarcas = [];   // ej. ['r', 'c', 'e']
+// Canciones marcadas antes de esto: el orden en que aparecen en la canción
+function ordenPorTiempo() {
+  const primero = [];
+  if (entro != null) primero.push(['e', entro]);
+  if (ritmos.length) primero.push(['r', Math.min(...ritmos.map((c) => c.a))]);
+  if (cortes.length) primero.push(['c', Math.min(...cortes.map((c) => c.a))]);
+  return primero.sort((p, q) => p[1] - q[1]).map((x) => x[0]);
 }
+function usarMarca(tipo) {
+  if (ordenMarcas.includes(tipo)) return;
+  ordenMarcas.push(tipo);
+  aplicarOrdenBotones();
+  guardarCancion();
+}
+function aplicarOrdenBotones() {
+  const todos = ordenMarcas.concat(['e', 'r', 'c'].filter((x) => !ordenMarcas.includes(x)));
+  const pos10 = (x) => (todos.indexOf(x) + 1) * 10;
+  $('btnEntro').style.order = pos10('e');
+  $('entroQuitar').style.order = pos10('e') + 1;
+  $('btnRitmo').style.order = pos10('r');
+  $('btnCorteArriba').style.order = pos10('c');
+}
+
+// El letrero de arriba: «R Danzón», «R Coro · Guaguancó», «C Corte» encendido cuando estás adentro
+var letreroVisto = null;
+function pintarRitmoActual() {
+  const enRitmos = cancion ? ritmos.filter((c) => pos >= c.a && pos <= c.b) : [];
+  const enCorte = cancion ? cortes.some((c) => pos >= c.a && pos <= c.b) : false;
+  const nombres = enRitmos.map((c) => c.nombre || t('ritmoSinNombre')).join(' · ');
+  const rAbierto = ritmoAbierto != null, cAbierto = corteAbierto != null;
+  const firma = [nombres, enCorte, rAbierto, cAbierto, idioma].join('|');
+  if (firma === letreroVisto) return;
+  letreroVisto = firma;
+  const r = $('btnRitmo');
+  r.querySelector('span').textContent = rAbierto ? t('finRitmo') : (nombres || t('ritmoBtn'));
+  r.classList.toggle('abierto', rAbierto);
+  r.classList.toggle('dentro', !!nombres);
+  const c = $('btnCorteArriba');
+  c.querySelector('span').textContent = cAbierto ? t('cerrarCorte') : t('corteBtn');
+  c.classList.toggle('abierto', cAbierto);
+  c.classList.toggle('dentro', enCorte);
+}
+$('btnCorteArriba').addEventListener('click', marcarCorte);
 $('btnRitmo').addEventListener('click', marcarRitmo);
 
 
@@ -4753,6 +4810,7 @@ $('btnRitmo').addEventListener('click', marcarRitmo);
  * ===================================================================== */
 function ponerEntro() {
   if (!cancion) return;
+  usarMarca('e');
   entro = pos;
   guardarCancion();
   pintarEntroBoton();
