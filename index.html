@@ -724,6 +724,7 @@
   /* Letrero de arriba: lo que está sonando ahora (nombre del ritmo o parte, corte) */
   .entro-grupo { flex: 1 1 auto; min-width: 0; }
   .entro-grupo > * { flex: none; }
+  .entro-grupo button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   #btnRitmo { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; min-width: 0; overflow: hidden; }
   #btnRitmo span { flex: 0 1 auto; min-width: 0; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .clave-botones { flex: none; }
@@ -1048,7 +1049,7 @@
       <div class="entro-grupo">
         <button class="chip" type="button" id="btnEntro" data-tip="tipEntro" data-i18n-aria="entroBtn" aria-label="Entro"><b>E</b> <span data-i18n="entroBtn">Entro</span></button>
         <button class="chip" type="button" id="btnRitmo" data-tip="tipRitmo" data-i18n-aria="ritmoBtn" aria-label="Ritmo"><b>R</b> <span>Ritmo</span></button>
-        <button class="chip" type="button" id="btnCorteArriba" data-tip="tipCorte" data-i18n-aria="corteBtn" aria-label="Corte"><b>C</b> <span>Corte</span></button>
+        <button class="chip" type="button" id="btnCorteArriba" data-tip="tipCorteArriba" data-i18n-aria="corteBtn" aria-label="Corte"><b>C</b> <span>Corte</span></button>
         <button class="chip" type="button" id="entroQuitar" data-tip="tipEntroQuitar" data-i18n-aria="entroQuitar" aria-label="Quitar la E" hidden>✕</button>
       </div>
       <span class="clave-titulo" data-i18n="clave">Clave</span>
@@ -1742,9 +1743,10 @@ const TEXTOS = {
     ritmoCancelado: 'Ritmo cancelado', sinRitmosBorrar: 'No hay ritmos para borrar', ritmoSinNombre: 'Ritmo', finRitmo: 'Fin del ritmo',
     sinRitmos: 'Todavía no hay ritmos. Toca «Ritmo» (o la tecla R) donde empieza y otra vez donde termina, y escríbele el nombre.',
     ritmoEn: '{r} EN {n}', atajoRitmo: 'ritmo', atajoBorrarRitmo: 'borrar ritmo',
-    tipRitmo: 'Marca un ritmo: toca donde empieza y otra vez donde termina, y le escribes el nombre · tecla [R]   ·   [Shift]+[R] borra el ritmo donde estás   ·   [Shift]+arrastrar mueve sus bordes',
+    tipRitmo: 'Toca para ir al primer ritmo o parte (otra vez: al siguiente) · para marcar uno: tecla [R] o mantén presionado, donde empieza y otra vez donde termina   ·   [Shift]+[R] borra el ritmo donde estás',
+    tipCorteArriba: 'Toca para ir al primer corte (otra vez: al siguiente) · para marcar uno: tecla [C] o mantén presionado, donde empieza y otra vez donde termina   ·   [Shift]+[C] borra el corte donde estás',
     entroBtn: 'Entro', entroQuitar: 'Quitar la E',
-    tipEntro: 'Marca donde entras tú a tocar (cuando el tema arranca con otro instrumento) · tecla [E]   ·   [Shift]+[E] la quita',
+    tipEntro: 'Toca para ir a donde entras tú · para marcarlo: tecla [E] o mantén presionado   ·   [Shift]+[E] la quita',
     tipEntroQuitar: 'Quitar la E · [Shift]+[E]',
     entroPuesto: 'E: aquí entras tú', entroQuitado: 'E quitada', entrasEn: 'ENTRAS EN {n}', entra: '¡ENTRA!',
     atajoEntro: 'donde entro',
@@ -1869,9 +1871,10 @@ const TEXTOS = {
     ritmoCancelado: 'Rhythm canceled', sinRitmosBorrar: 'No rhythms to delete', ritmoSinNombre: 'Rhythm', finRitmo: 'End rhythm',
     sinRitmos: 'No rhythms yet. Tap “Rhythm” (or the R key) where it starts and again where it ends, then type its name.',
     ritmoEn: '{r} IN {n}', atajoRitmo: 'rhythm', atajoBorrarRitmo: 'delete rhythm',
-    tipRitmo: 'Mark a rhythm: tap where it starts and again where it ends, then type its name · [R] key   ·   [Shift]+[R] deletes the one you’re on   ·   [Shift]+drag moves its edges',
+    tipRitmo: 'Tap to go to the first rhythm or part (again: the next one) · to mark one: [R] key or press and hold, where it starts and again where it ends   ·   [Shift]+[R] deletes the one you’re on',
+    tipCorteArriba: 'Tap to go to the first break (again: the next one) · to mark one: [C] key or press and hold, where it starts and again where it ends   ·   [Shift]+[C] deletes the break you’re on',
     entroBtn: 'I’m in', entroQuitar: 'Remove the E',
-    tipEntro: 'Mark where you come in (when the song starts with another instrument) · [E] key   ·   [Shift]+[E] removes it',
+    tipEntro: 'Tap to go to where you come in · to mark it: [E] key or press and hold   ·   [Shift]+[E] removes it',
     tipEntroQuitar: 'Remove the E · [Shift]+[E]',
     entroPuesto: 'E: you come in here', entroQuitado: 'E removed', entrasEn: 'YOU’RE IN IN {n}', entra: 'GO!',
     atajoEntro: 'where I come in',
@@ -4849,8 +4852,36 @@ function pintarRitmoActual() {
   c.classList.toggle('abierto', cAbierto);
   c.classList.toggle('dentro', enCorte);
 }
-$('btnCorteArriba').addEventListener('click', marcarCorte);
-$('btnRitmo').addEventListener('click', marcarRitmo);
+/* ---- Botones E / R / C de arriba: tocar = ir al primero (otra vez = al siguiente);
+ *      mantener presionado (o la tecla) = marcar. Si todavía no hay ninguno, tocar marca. ---- */
+function llevarA(muestra) {
+  irA(muestra);
+  vistaLibreHasta = 0;
+  if (zoomOn && typeof centrarZoom === 'function') centrarZoom();
+}
+function irAMarca(lista) {
+  const orden = lista.slice().sort((p, q) => p.a - q.a);
+  const aqui = orden.findIndex((c) => pos >= c.a - cancion.sr * 0.05 && pos < c.b);
+  llevarA((aqui >= 0 ? orden[(aqui + 1) % orden.length] : orden[0]).a);
+}
+function botonMarca(btn, ir, marcar, abierto) {
+  let timer = null, largo = false;
+  const soltar = () => { clearTimeout(timer); timer = null; };
+  btn.addEventListener('pointerdown', () => {
+    largo = false;
+    soltar();
+    timer = setTimeout(() => { largo = true; timer = null; if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} marcar(); }, 550);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, soltar));
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('click', () => {
+    if (largo) { largo = false; return; }
+    if (!cancion) return;
+    if (abierto() || !ir()) marcar();
+  });
+}
+botonMarca($('btnCorteArriba'), () => { if (!cortes.length) return false; irAMarca(cortes); return true; }, marcarCorte, () => corteAbierto != null);
+botonMarca($('btnRitmo'), () => { if (!ritmos.length) return false; irAMarca(ritmos); return true; }, marcarRitmo, () => ritmoAbierto != null);
 
 
 /* =====================================================================
@@ -4891,7 +4922,7 @@ function pintarEntro(W, H, dpr) {
   g2.textBaseline = 'top';
   g2.fillText('E', lx + 4 * dpr, y + 2.5 * dpr);
 }
-$('btnEntro').addEventListener('click', ponerEntro);
+botonMarca($('btnEntro'), () => { if (entro == null) return false; llevarA(entro); return true; }, ponerEntro, () => false);
 $('entroQuitar').addEventListener('click', quitarEntro);
 
 
