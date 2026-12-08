@@ -847,7 +847,8 @@
   #golpeQuitar { color: var(--parchment-dim); }
   /* Tus señales (creadas con el creador), cada una con su color */
   .senal-botones { display: flex; flex-wrap: wrap; gap: 6px; }
-  .senal-botones .chip { color: var(--c); border-color: var(--c); font-weight: 700; white-space: nowrap; }
+  .senal-botones .chip { color: var(--c); border-color: var(--c); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; max-width: 160px; }
+  .senal-botones .chip span { overflow: hidden; text-overflow: ellipsis; }
   .senal-botones .chip.dentro { background: var(--c); color: var(--t, #fff); }
   .senal-botones .senal-mas { color: var(--parchment-dim); border-style: dashed; }
   .senal-botones .chip[data-senal] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
@@ -866,7 +867,8 @@
     .clave-fila { flex-wrap: wrap; row-gap: 8px; }
     .golpe-botones { order: 5; }
     #golpeQuitar { order: 6; }
-    .senal-botones { order: 7; flex-basis: 100%; justify-content: flex-end; }
+    .senal-botones { order: 7; flex-basis: 100%; justify-content: flex-start; }
+    .senal-botones .chip { max-width: 120px; }
   }
   @media (min-width: 900px) and (hover: hover) { .clave-botones button { font-size: 16px; padding: 7px 16px; } }
 
@@ -2363,6 +2365,7 @@ async function cargarArchivo(archivo, esUltima) {
     cortes = (guardado && guardado.cortes) || [];
     claves = (guardado && guardado.claves) || [];
     golpes = (guardado && Array.isArray(guardado.golpes)) ? guardado.golpes.slice() : [];
+    if (guardado && guardado.senales) sumarTipos(guardado.senales);
     entros = !guardado ? [] : Array.isArray(guardado.entros) ? guardado.entros.slice() : guardado.entro != null ? [guardado.entro] : [];
     ritmos = (guardado && guardado.ritmos) || [];
     ordenMarcas = (guardado && guardado.orden) || ordenPorTiempo();
@@ -2427,13 +2430,13 @@ function guardarCancionYa() {
   if (!guardarTimer || !cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = null;
-  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entros, golpes, ritmos, orden: ordenMarcas });
+  guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entros, golpes, senales: tiposDeCancion(), ritmos, orden: ordenMarcas });
 }
 function guardarCancion() {
   if (!cancion) return;
   clearTimeout(guardarTimer);
   guardarTimer = setTimeout(() => {
-    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entros, golpes, ritmos, orden: ordenMarcas });
+    guardarPref('cancion:' + cancion.clave, { tempo, semis, cents, bpm, secciones, entrada, cortes, claves, entros, golpes, senales: tiposDeCancion(), ritmos, orden: ordenMarcas });
   }, 300);
 }
 
@@ -4742,13 +4745,36 @@ function pintarSenalQuitar() {
   if (q) q.hidden = !golpes.some((g) => tipoSenal(g.v));
 }
 const MUESTRAS = ['#2bb3a3', '#e2574c', '#f08a24', '#f2c230', '#7cc142', '#2fa8e0', '#3d5bd9', '#8e44d6', '#e84393', '#a9784a', '#7f8c8d', '#ffffff'];
-function guardarTipos() { guardarPref('senales', tiposSenal); }
+// Tus señales se guardan en dos sitios (localStorage e IndexedDB) y además dentro de cada canción
+// que las usa: si el teléfono borra uno, se recuperan del otro.
+function guardarTipos() {
+  guardarPref('senales', tiposSenal);
+  dbPoner('pref:senales', tiposSenal);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+}
+// Junta señales que vengan de otro lado (IndexedDB o una canción) sin repetir
+function sumarTipos(lista) {
+  if (!Array.isArray(lista)) return false;
+  let cambio = false;
+  for (const x of lista) {
+    if (!x || !x.id || !x.nombre || tiposSenal.some((y) => y.id === x.id)) continue;
+    tiposSenal.push({ id: x.id, nombre: String(x.nombre), color: x.color || '#2bb3a3' });
+    cambio = true;
+  }
+  if (cambio) { guardarTipos(); pintarSenalBotones(); pintarTipos(); }
+  return cambio;
+}
+const tiposDeCancion = () => tiposSenal.filter((x) => golpes.some((g) => g.v === x.id));
 function pintarSenalBotones() {
   const caja = $('senalBotones');
   caja.innerHTML = '';
   tiposSenal.forEach((x) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.dataset.senal = x.id; b.textContent = x.nombre;
+    b.type = 'button'; b.className = 'chip'; b.dataset.senal = x.id;
+    const letra = document.createElement('b'); letra.textContent = x.nombre.charAt(0).toUpperCase();
+    const nom = document.createElement('span'); nom.textContent = x.nombre;
+    b.append(letra, ' ', nom);
+    b.setAttribute('aria-label', x.nombre);
     b.style.setProperty('--c', x.color); b.style.setProperty('--t', letraSobre(x.color));
     b.title = t('tipSenal').replace('{n}', x.nombre);
     // Como E, R y C: tocar te lleva a la primera (otra vez, a la siguiente); mantener apretado la marca.
@@ -4827,6 +4853,8 @@ $('senalNombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') cre
 $('senalColor').addEventListener('input', pintarMuestras);
 tiposSenal = leerPref('senales', []);
 if (!Array.isArray(tiposSenal)) tiposSenal = [];
+// Si localStorage se borró, se recuperan de IndexedDB
+dbLeer('pref:senales').then((v) => { sumarTipos(v); if (tiposSenal.length) dbPoner('pref:senales', tiposSenal); }).catch(() => {});
 
 function pintarGolpesLista(sinTipos) {
   if (!sinTipos) pintarTipos();
