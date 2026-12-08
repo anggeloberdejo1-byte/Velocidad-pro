@@ -314,10 +314,24 @@
     display: flex; flex-direction: column; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     overflow: auto; background: var(--bg);
   }
-  .panel-onda.grande .onda-wrap { flex: 1 1 auto; min-height: 220px; display: flex; }
-  .panel-onda.grande #onda { height: auto; flex: 1 1 auto; min-height: 220px; }
+  /* Ancha pero no tan alta: lo que sobra de alto queda arriba y abajo */
+  .panel-onda.grande { justify-content: center; gap: 4px; }
+  .panel-onda.grande .onda-wrap { flex: none; }
+  .panel-onda.grande #onda { height: clamp(240px, 44vh, 430px); }
+  /* botones y letras más grandes en pantalla grande */
+  .panel-onda.grande .clave-fila .chip, .panel-onda.grande .golpe-botones button { font-size: 15px; padding: 6px 11px; }
+  .panel-onda.grande .clave-botones button { font-size: 17px; padding: 6px 16px; }
+  .panel-onda.grande .senal-botones .chip { max-width: 200px; }
+  .panel-onda.grande .tiempos .mono { font-size: 18px; }
+  .panel-onda.grande .mapa { height: 26px; }
   .panel-onda.grande .mapa { flex: none; }
   #btnGrande { display: inline-flex; align-items: center; justify-content: center; }
+  /* En el celular (sin teclado) no hace falta el botón de atajos; en ventanas angostas, botones más justos */
+  @media (hover: none) { #btnAtajos { display: none; } }
+  @media (max-width: 520px) {
+    .tiempos-medio { gap: 4px; }
+    .tiempos-medio .chip { padding: 5px 7px; }
+  }
   .panel-onda.grande #btnGrande { background: var(--brass); color: var(--bg); border-color: var(--brass); }
   #onda {
     display: block;
@@ -894,6 +908,13 @@
   .creador-fila input[type="text"] { flex: 1; min-width: 0; }
   .creador-fila input[type="color"], .tipo-li input[type="color"] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--surface-2); border-radius: 8px; background: var(--bg); cursor: pointer; flex: none; }
   .muestras { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .paleta { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 460px; }
+  .paleta button, .paleta .paleta-mas { width: 100% !important; height: auto !important; aspect-ratio: 1; border-radius: 6px !important; border: 2px solid transparent; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+  .paleta button[aria-pressed="true"] { border-color: var(--parchment); box-shadow: 0 0 0 2px var(--bg) inset; }
+  .paleta .paleta-mas { position: relative; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--parchment-dim); background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  .paleta .paleta-mas input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .tipo-color { width: 34px; height: 34px; border-radius: 8px; border: 2px solid var(--surface-2); cursor: pointer; flex: none; padding: 0; }
+  .secciones li.tipo-paleta { display: block; padding: 6px 0 12px; border-top: 0; }
   .muestras button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
   .muestras button[aria-pressed="true"] { border-color: var(--parchment); }
   .secciones li.tipo-li input[type="text"] { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; color: var(--c); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
@@ -1879,6 +1900,7 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
+    masColores: 'Más colores (cualquiera)', cambiarColor: 'Cambiar el color',
     atajosT: 'Atajos de teclado', tipAtajos: 'Ver todos los atajos de teclado · tecla ?', gTocar: 'Tocar y moverse', gLoop: 'Loop y vista', gMarcas: 'Marcas', gSenales: 'Tus señales', gOtros: 'Otros',
     salirGrande: 'salir de pantalla grande', cambiarCancion: 'canción anterior / siguiente', suLetraCorta: 'letra', sinSenalesAtajo: 'Crea señales en Marcas → Creador de señales y aquí sale la letra de cada una.',
     suLetra: 'su letra', quitarEsa: 'quita la más cercana de esa señal', teclaT: 'Tecla', teclaApp: 'La {l} ya la usa la app', teclaOcupada: 'La {l} ya es de «{n}»',
@@ -2024,6 +2046,7 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
+    masColores: 'More colors (any)', cambiarColor: 'Change color',
     atajosT: 'Keyboard shortcuts', tipAtajos: 'See all keyboard shortcuts · ? key', gTocar: 'Play and move', gLoop: 'Loop and view', gMarcas: 'Marks', gSenales: 'Your cues', gOtros: 'Other',
     salirGrande: 'exit big screen', cambiarCancion: 'previous / next song', suLetraCorta: 'letter', sinSenalesAtajo: 'Make cues in Marks → Cue maker and each one’s letter shows up here.',
     suLetra: 'its letter', quitarEsa: 'removes the nearest of that cue', teclaT: 'Key', teclaApp: '{l} is already used by the app', teclaOcupada: '{l} already belongs to “{n}”',
@@ -2899,6 +2922,7 @@ const NIVELES_ZOOM = [3, 5, 8, 12, 20, 30, 45, 60, 90]; // segundos de canción 
 let zoomSeg = 20;
 let vistaLibreHasta = 0; // mientras mueves la onda a mano, no te la regresa a donde va sonando
 let baseSucia = true;
+var ondaGrande = false; // var: lo cambia alternarGrande
 let baseApagada = document.createElement('canvas');
 let baseViva = document.createElement('canvas');
 let arrastre = null;
@@ -2985,7 +3009,8 @@ function cuadro() {
   if (!cancion) return;
   if (baseSucia) pintarBase();
   const W = lienzo.width, H = lienzo.height;
-  const dpr = window.devicePixelRatio || 1;
+  // En pantalla grande los letreros salen más grandes (todo lo que se dibuja usa esta escala)
+  const dpr = (window.devicePixelRatio || 1) * (ondaGrande ? 1.45 : 1);
   g2.clearRect(0, 0, W, H);
 
   const marcado = loopMarcado();
@@ -4842,7 +4867,37 @@ function pintarSenalQuitar() {
   const q = $('senalQuitar');
   if (q) q.hidden = !golpes.some((g) => tipoSenal(g.v));
 }
-const MUESTRAS = ['#2bb3a3', '#e2574c', '#f08a24', '#f2c230', '#7cc142', '#2fa8e0', '#3d5bd9', '#8e44d6', '#e84393', '#a9784a', '#7f8c8d', '#ffffff'];
+// Paleta grande: 12 tonos × 5 claridades + grises y maderas (y el selector del sistema para cualquier otro)
+function hslHex(h, sat, l) {
+  sat /= 100; l /= 100;
+  const f = (n) => { const k = (n + h / 30) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
+const PALETA = (() => {
+  const out = [];
+  for (const l of [28, 40, 52, 64, 78]) for (let h = 0; h < 360; h += 30) out.push(hslHex(h, l > 70 ? 70 : 78, l));
+  return out.concat(['#000000', '#333333', '#555555', '#777777', '#999999', '#bbbbbb', '#dddddd', '#ffffff', '#4a2f1a', '#7a4e2d', '#a9784a', '#d6b48c']);
+})();
+const MUESTRAS = PALETA.slice(24, 36);   // la fila del medio: para escoger solo un color distinto al crear
+// Pinta la paleta en «caja»; alElegir(color) cuando tocas uno. Incluye «+ más» (selector del sistema)
+function pintarPaleta(caja, actual, alElegir) {
+  caja.innerHTML = '';
+  caja.classList.add('paleta');
+  PALETA.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c); b.title = c;
+    b.setAttribute('aria-pressed', (actual || '').toLowerCase() === c ? 'true' : 'false');
+    b.onclick = () => alElegir(c);
+    caja.appendChild(b);
+  });
+  const mas = document.createElement('label');
+  mas.className = 'paleta-mas'; mas.title = t('masColores');
+  const inp = document.createElement('input'); inp.type = 'color'; inp.value = /^#[0-9a-f]{6}$/i.test(actual || '') ? actual : '#2bb3a3';
+  inp.setAttribute('aria-label', t('masColores'));
+  inp.addEventListener('input', () => alElegir(inp.value));
+  mas.append(inp, document.createTextNode('+'));
+  caja.appendChild(mas);
+}
 // Tus señales se guardan en dos sitios (localStorage e IndexedDB) y además dentro de cada canción
 // que las usa: si el teléfono borra uno, se recuperan del otro.
 function guardarTipos() {
@@ -4903,15 +4958,7 @@ function pintarSenalBotones() {
   pintarAtajos();
 }
 function pintarMuestras() {
-  const caja = $('senalMuestras');
-  caja.innerHTML = '';
-  MUESTRAS.forEach((c) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c);
-    b.setAttribute('aria-pressed', $('senalColor').value.toLowerCase() === c ? 'true' : 'false');
-    b.onclick = () => { $('senalColor').value = c; pintarMuestras(); };
-    caja.appendChild(b);
-  });
+  pintarPaleta($('senalMuestras'), $('senalColor').value, (c) => { $('senalColor').value = c; pintarMuestras(); });
 }
 function pintarTipos() {
   const ul = $('listaTipos');
@@ -4919,8 +4966,23 @@ function pintarTipos() {
   tiposSenal.forEach((x) => {
     const li = document.createElement('li'); li.className = 'tipo-li';
     li.style.setProperty('--c', x.color);
-    const c = document.createElement('input'); c.type = 'color'; c.value = x.color; c.setAttribute('aria-label', t('senalColorT') + ' ' + x.nombre);
-    c.addEventListener('input', () => { x.color = c.value; li.style.setProperty('--c', x.color); guardarTipos(); pintarSenalBotones(); pintarGolpesLista(true); });
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'tipo-color'; c.style.background = x.color;
+    c.setAttribute('aria-label', t('senalColorT') + ' ' + x.nombre); c.title = t('cambiarColor');
+    c.onclick = () => {
+      const abierta = li.nextElementSibling && li.nextElementSibling.classList.contains('tipo-paleta');
+      ul.querySelectorAll('.tipo-paleta').forEach((n) => n.remove());
+      if (abierta) return;
+      const fila = document.createElement('li'); fila.className = 'tipo-paleta';
+      const caja = document.createElement('div');
+      const elegir = (col) => {
+        x.color = col; c.style.background = col; li.style.setProperty('--c', col);
+        guardarTipos(); pintarSenalBotones(); pintarGolpesLista(true);
+        pintarPaleta(caja, col, elegir);
+      };
+      pintarPaleta(caja, x.color, elegir);
+      fila.append(caja);
+      li.after(fila);
+    };
     const n = document.createElement('input'); n.type = 'text'; n.maxLength = 24; n.value = x.nombre; n.setAttribute('aria-label', t('senalPh'));
     n.addEventListener('change', () => { const v = n.value.trim(); if (v) { x.nombre = v; guardarTipos(); pintarSenalBotones(); pintarGolpesLista(true); } else n.value = x.nombre; });
     n.addEventListener('keydown', (e) => { if (e.key === 'Enter') n.blur(); });
@@ -5654,6 +5716,7 @@ function alternarGrande(forzar) {
   const p = $('panelOnda');
   const on = typeof forzar === 'boolean' ? forzar : !p.classList.contains('grande');
   p.classList.toggle('grande', on);
+  ondaGrande = on;
   document.body.classList.toggle('onda-grande', on);
   $('btnGrande').setAttribute('aria-pressed', on ? 'true' : 'false');
   guardarPref('ondaGrande', on);
