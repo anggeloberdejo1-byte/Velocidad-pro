@@ -627,6 +627,15 @@
   .exportar p { margin: 0; font-size: 13px; color: var(--parchment-dim); }
 
   .atajos { font-size: 12px; color: var(--parchment-dim); text-align: center; margin-top: 18px; line-height: 1.7; }
+  .atajos-boton { text-align: center; margin: 8px 0 0; }
+  .atajos-dialogo { width: min(720px, calc(100vw - 24px)); }
+  .atajos-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 22px; }
+  .atajos-grupos h3 { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--parchment-dim); margin: 0 0 6px; font-weight: 600; }
+  .atajos-grupos ul { list-style: none; margin: 0; padding: 0; }
+  .atajos-grupos li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--surface-2); font-size: 13.5px; }
+  .atajos-grupos li .teclas { flex: none; min-width: 92px; white-space: nowrap; }
+  .atajos-grupos li .punto { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
+  .atajos-grupos .vacio { color: var(--parchment-dim); font-size: 13px; border: 0; }
   kbd { font-family: 'IBM Plex Mono', monospace; font-size: 11px; background: var(--surface); border: 1px solid var(--surface-2); border-radius: 4px; padding: 1px 5px; }
 
   .credit { text-align: center; font-size: 11px; color: var(--parchment-dim); opacity: 0.75; margin-top: 18px; }
@@ -1023,6 +1032,7 @@
     .geq-hz, .geq-valor { font-size: 9.5px; }
     .exportar { flex-direction: column; align-items: stretch; }
     .atajos { display: none; }
+    .atajos-boton { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1183,6 +1193,7 @@
         <button class="chip" id="zoom" type="button" data-tip="tipZoom" data-i18n="acercar">Acercar</button>
         <button class="chip" id="zoomMas" type="button" data-tip="tipZoomMas" data-i18n-aria="acercarMas" aria-label="Acercar más">+</button>
         <button class="chip" id="btnCorte" type="button" data-tip="tipCorte" data-i18n="corteBtn">Corte</button>
+        <button class="chip" id="btnAtajos" type="button" data-tip="tipAtajos" data-i18n-aria="atajosT" aria-label="Atajos de teclado">⌨</button>
         <button class="chip" id="btnGrande" type="button" data-tip="tipGrande" data-i18n-aria="grande" aria-label="Pantalla grande"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </span>
       <span class="mono" id="tTotal">0:00</span>
@@ -1479,23 +1490,8 @@
     </div>
   </section>
 
-  <p class="atajos">
-    <kbd>Espacio</kbd> <span data-i18n="atajoPlay">tocar/pausar</span> ·
-    <kbd>←</kbd><kbd>→</kbd> 5 s · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 s ·
-    <kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="atajoVel">velocidad</span> ·
-    <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
-    <kbd>L</kbd> <span data-i18n="atajoLoop">poner/quitar loop</span> ·
-    <kbd>F</kbd> <span data-i18n="acercar">Acercar</span> · <kbd>−</kbd><kbd>+</kbd> zoom ·
-    <kbd>G</kbd> <span data-i18n="grande">Pantalla grande</span> (<kbd>Esc</kbd>) ·
-    <kbd>E</kbd> <span data-i18n="atajoEntro">donde entro</span> · <kbd>Shift</kbd>+<kbd>E</kbd> <span data-i18n="atajoQuitarE">quitar E</span> ·
-    <kbd>R</kbd> <span data-i18n="atajoRitmo">ritmo</span> · <kbd>Shift</kbd>+<kbd>R</kbd> <span data-i18n="atajoBorrarRitmo">borrar ritmo</span> ·
-    <kbd>C</kbd> <span data-i18n="atajoCorte">corte</span> · <kbd>Shift</kbd>+<kbd>C</kbd> <span data-i18n="atajoBorrarCorte">borrar corte</span> ·
-    <kbd>K</kbd> <span data-i18n="campana">Campana</span> · <kbd>J</kbd> <span data-i18n="paila">Paila</span> · <kbd>Shift</kbd>+<kbd>K</kbd> <span data-i18n="atajoQuitarSenal">quitar señal</span> ·
-    <span id="atajosSenales"></span>
-    <kbd>T</kbd> Tap ·
-    <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span> ·
-    <kbd>P</kbd> <span data-i18n="atajoPartitura">partitura</span>
-  </p>
+  <p class="atajos" id="atajosPie"></p>
+  <p class="atajos-boton"><button class="boton" type="button" id="verAtajos">⌨ <span data-i18n="atajosT">Atajos de teclado</span></button></p>
 
   <p class="credit">
     <span data-i18n="credito">Hecha por Anggelo Berdejo — El Ñañe</span> ·
@@ -1527,6 +1523,14 @@
     </div>
   </div>
 </dialog>
+<dialog class="ajustes atajos-dialogo" id="atajosDialogo">
+  <div class="ajustes-cabeza">
+    <h2 data-i18n="atajosT">Atajos de teclado</h2>
+    <button class="boton" id="cerrarAtajos" type="button" data-i18n="cerrar">Cerrar</button>
+  </div>
+  <div class="ajustes-cuerpo" id="atajosCuerpo"></div>
+</dialog>
+
 <dialog class="ajustes ritmo-dialogo" id="ritmoDialogo">
   <form method="dialog" id="ritmoForm">
     <div class="ajustes-cabeza"><h2 data-i18n="ritmoNombreT">¿Qué ritmo es?</h2></div>
@@ -1875,6 +1879,8 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
+    atajosT: 'Atajos de teclado', tipAtajos: 'Ver todos los atajos de teclado · tecla ?', gTocar: 'Tocar y moverse', gLoop: 'Loop y vista', gMarcas: 'Marcas', gSenales: 'Tus señales', gOtros: 'Otros',
+    salirGrande: 'salir de pantalla grande', cambiarCancion: 'canción anterior / siguiente', suLetraCorta: 'letra', sinSenalesAtajo: 'Crea señales en Marcas → Creador de señales y aquí sale la letra de cada una.',
     suLetra: 'su letra', quitarEsa: 'quita la más cercana de esa señal', teclaT: 'Tecla', teclaApp: 'La {l} ya la usa la app', teclaOcupada: 'La {l} ya es de «{n}»',
     atajoQuitarE: 'quitar E', atajoQuitarSenal: 'quitar campana/paila',
     grande: 'Pantalla grande', tipGrande: 'Pantalla grande: solo la onda, ocupando toda la ventana · tecla G (Esc para salir)',
@@ -1887,7 +1893,7 @@ const TEXTOS = {
     estructuraCopiada: 'Estructura copiada', estructuraVacia: 'Todavía no has marcado nada', sinCompases: 'Sin BPM no se pueden contar los compases',
     compasAbrev: 'c.', compasesN: '{n} compases', compas1: '1 compás', anacrusa: 'antes del c.1', partesT: 'Partes',
     creadorT: 'Creador de señales', creadorNota: 'Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila. Mantén el botón apretado donde empieza (la primera vez basta un toque); después, tocarlo te lleva a ella.',
-    senalPh: 'Nombre (ej. Masacote)', senalColorT: 'Color', crear: 'Crear', senalSinNombre: 'Ponle un nombre a la señal', senalCreada: 'Listo: «{n}» ya está arriba de la onda', senalPuesta: '{n} desde aquí',
+    senalPh: 'Nombre (ej. Masacote)', senalColorT: 'Color', crear: 'Crear', senalSinNombre: 'Ponle un nombre a la señal', senalCreada: 'Listo: «{n}» ya está arriba de la onda · su tecla: {l}', senalPuesta: '{n} desde aquí',
     borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: '«{n}»: toca para ir a la primera (otra vez, a la siguiente) · mantén apretado o su letra en el teclado para marcarla aquí', senalQuitar: 'Quitar tu señal más cercana', senalQuitada: '{n} quitada', tipSenalMas: 'Crear una señal nueva (nombre y color)',
     campana: 'Campana', paila: 'Paila', golpesT: 'Señales (campana, paila y las tuyas)', golpeQuitar: 'Quitar esta señal', mcDesde: 'Desde',
     sinGolpes: 'Todavía no hay señales. Toca ▲ Campana (arriba) o ▼ Paila (abajo) donde cambia.',
@@ -2018,6 +2024,8 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
+    atajosT: 'Keyboard shortcuts', tipAtajos: 'See all keyboard shortcuts · ? key', gTocar: 'Play and move', gLoop: 'Loop and view', gMarcas: 'Marks', gSenales: 'Your cues', gOtros: 'Other',
+    salirGrande: 'exit big screen', cambiarCancion: 'previous / next song', suLetraCorta: 'letter', sinSenalesAtajo: 'Make cues in Marks → Cue maker and each one’s letter shows up here.',
     suLetra: 'its letter', quitarEsa: 'removes the nearest of that cue', teclaT: 'Key', teclaApp: '{l} is already used by the app', teclaOcupada: '{l} already belongs to “{n}”',
     atajoQuitarE: 'remove E', atajoQuitarSenal: 'remove bell/paila',
     grande: 'Big screen', tipGrande: 'Big screen: just the waveform, filling the window · G key (Esc to exit)',
@@ -2030,7 +2038,7 @@ const TEXTOS = {
     estructuraCopiada: 'Structure copied', estructuraVacia: 'You have not marked anything yet', sinCompases: 'Without BPM the bars cannot be counted',
     compasAbrev: 'm.', compasesN: '{n} bars', compas1: '1 bar', anacrusa: 'before m.1', partesT: 'Parts',
     creadorT: 'Cue maker', creadorNota: 'Make your own cues (e.g. Masacote) in any color. They show up above the waveform next to Bell and Paila. Hold the button where it starts (the first time a tap is enough); after that, tapping takes you there.',
-    senalPh: 'Name (e.g. Masacote)', senalColorT: 'Color', crear: 'Create', senalSinNombre: 'Give the cue a name', senalCreada: 'Done: “{n}” is above the waveform', senalPuesta: '{n} from here',
+    senalPh: 'Name (e.g. Masacote)', senalColorT: 'Color', crear: 'Create', senalSinNombre: 'Give the cue a name', senalCreada: 'Done: “{n}” is above the waveform · its key: {l}', senalPuesta: '{n} from here',
     borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: '“{n}”: tap to go to the first one (again, the next) · hold or its letter key to mark it here', senalQuitar: 'Remove your nearest cue', senalQuitada: '{n} removed', tipSenalMas: 'Make a new cue (name and color)',
     campana: 'Bell', paila: 'Paila', golpesT: 'Cues (bell, paila and yours)', golpeQuitar: 'Remove this cue', mcDesde: 'From',
     sinGolpes: 'No cues yet. Tap ▲ Bell (up) or ▼ Paila (down) where it changes.',
@@ -2099,6 +2107,7 @@ function aplicarIdioma(nuevo) {
   if (typeof pintarTemas === 'function') { pintarTemas(); pintarCuerdas(); }
   if (typeof actualizarEntradaUI === 'function') actualizarEntradaUI();
   if ($('historial').open) pintarHistorial();
+  if (typeof pintarAtajos === 'function' && $('atajosPie')) pintarAtajos();
 }
 
 /* =====================================================================
@@ -4133,7 +4142,8 @@ document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
   if ((tag === 'input' && e.target.type !== 'range' && e.target.type !== 'checkbox') || tag === 'textarea') return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (dialogo.open || $('ritmoDialogo').open || $('historial').open) return;
+  if (e.key === '?') { e.preventDefault(); alternarAtajos(); return; }
+  if (dialogo.open || $('ritmoDialogo').open || $('historial').open || $('atajosDialogo').open) return;
   const k = e.key;
   if (k === ' ') { e.preventDefault(); alternar(); }
   else if ((k === 'p' || k === 'P') && !cancion) alternarPartitura();
@@ -4890,18 +4900,7 @@ function pintarSenalBotones() {
   };
   caja.appendChild(mas);
   senalVista = '';
-  // Al pie: «Shift+1 Masacote · Shift+2 Bongó · Shift+0 quitar la tuya más cercana»
-  const at = $('atajosSenales');
-  if (at) {
-    at.innerHTML = '';
-    tiposSenal.forEach((x) => {
-      if (x.tecla) at.append(Object.assign(document.createElement('kbd'), { textContent: x.tecla }), ' ' + x.nombre + ' · ');
-    });
-    if (tiposSenal.some((x) => x.tecla)) at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
-      Object.assign(document.createElement('kbd'), { textContent: t('suLetra') }), ' ' + t('quitarEsa') + ' · ');
-    if (tiposSenal.length) at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
-      Object.assign(document.createElement('kbd'), { textContent: '0' }), ' ' + t('senalQuitar') + ' · ');
-  }
+  pintarAtajos();
 }
 function pintarMuestras() {
   const caja = $('senalMuestras');
@@ -4960,7 +4959,9 @@ function crearSenal() {
   const usados = tiposSenal.map((x) => x.color.toLowerCase());
   $('senalColor').value = MUESTRAS.find((c) => !usados.includes(c)) || MUESTRAS[0];
   pintarMuestras(); pintarSenalBotones(); pintarTipos();
-  aviso(t('senalCreada').replace('{n}', nombre));
+  $('senalNombre').blur();
+  const nueva = tiposSenal[tiposSenal.length - 1];
+  aviso(t('senalCreada').replace('{n}', nombre).replace('{l}', nueva.tecla || '—'));
 }
 $('senalCrear').addEventListener('click', crearSenal);
 $('senalNombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') crearSenal(); e.stopPropagation(); });
@@ -5592,6 +5593,63 @@ function quitarGolpe() {
   aviso(t('golpeQuitado'));
 }
 let golpeVista = '', senalVista = '';
+/* ---- Atajos de teclado: una sola lista para el pie y para la ventana ⌨ (tecla ?) ---- */
+function gruposAtajos() {
+  const senales = tiposSenal.filter((x) => x.tecla).map((x) => [x.tecla, x.nombre, x.color]);
+  return [
+    [t('gTocar'), [['Espacio', t('atajoPlay')], ['← →', '5 s'], ['Shift+← →', '1 s'], ['↑ ↓', t('atajoVel')], ['0–9', t('atajoPartes')], ['T', 'Tap']]],
+    [t('gLoop'), [['A B', t('atajoAB')], ['L', t('atajoLoop')], ['F', t('acercar')], ['− +', 'zoom'], ['G', t('grande')], ['Esc', t('salirGrande')]]],
+    [t('gMarcas'), [['E', t('atajoEntro')], ['Shift+E', t('atajoQuitarE')], ['R', t('atajoRitmo')], ['Shift+R', t('atajoBorrarRitmo')],
+      ['C', t('atajoCorte')], ['Shift+C', t('atajoBorrarCorte')], ['K', '▲ ' + t('campana')], ['J', '▼ ' + t('paila')], ['Shift+K', t('atajoQuitarSenal')]]],
+    [t('gSenales'), senales.length ? [...senales, ['Shift+' + t('suLetraCorta'), t('quitarEsa')], ['Shift+0', t('senalQuitar')]] : null],
+    [t('gOtros'), [['P', t('atajoPartitura')], ['[ ]', t('cambiarCancion')], ['?', t('atajosT')]]],
+  ];
+}
+// «Shift+← →» → <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd>
+function teclasEn(el, texto) {
+  texto.split('+').forEach((parte, i) => {
+    if (i) el.append('+');
+    parte.split(' ').filter(Boolean).forEach((k) => el.append(Object.assign(document.createElement('kbd'), { textContent: k })));
+  });
+}
+function pintarAtajos() {
+  const pie = $('atajosPie');
+  if (pie) {
+    pie.innerHTML = '';
+    gruposAtajos().forEach(([, filas]) => (filas || []).forEach(([k, d]) => { teclasEn(pie, k); pie.append(' ' + d + ' · '); }));
+    if (pie.lastChild) pie.lastChild.textContent = pie.lastChild.textContent.replace(/ · $/, '');
+  }
+  const cuerpo = $('atajosCuerpo');
+  if (!cuerpo) return;
+  cuerpo.innerHTML = '';
+  const caja = document.createElement('div'); caja.className = 'atajos-grupos';
+  gruposAtajos().forEach(([titulo, filas]) => {
+    const g = document.createElement('div');
+    g.append(Object.assign(document.createElement('h3'), { textContent: titulo }));
+    const ul = document.createElement('ul');
+    if (!filas) ul.append(Object.assign(document.createElement('li'), { className: 'vacio', textContent: t('sinSenalesAtajo') }));
+    (filas || []).forEach(([k, d, color]) => {
+      const li = document.createElement('li');
+      const tk = document.createElement('span'); tk.className = 'teclas'; teclasEn(tk, k);
+      const ds = document.createElement('span');
+      if (color) { const p = document.createElement('span'); p.className = 'punto'; p.style.background = color; ds.append(p); }
+      ds.append(d);
+      li.append(tk, ds); ul.append(li);
+    });
+    g.append(ul); caja.append(g);
+  });
+  cuerpo.append(caja);
+}
+function alternarAtajos(mostrar) {
+  const d = $('atajosDialogo');
+  const abrir = mostrar === undefined ? !d.open : mostrar;
+  if (abrir && !d.open) { pintarAtajos(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  else if (!abrir && d.open) { if (d.close) d.close(); else d.removeAttribute('open'); }
+}
+$('verAtajos').addEventListener('click', () => alternarAtajos(true));
+$('btnAtajos').addEventListener('click', () => alternarAtajos(true));
+$('cerrarAtajos').addEventListener('click', () => alternarAtajos(false));
+$('atajosDialogo').addEventListener('click', (e) => { if (e.target === $('atajosDialogo')) alternarAtajos(false); });
 function alternarGrande(forzar) {
   const p = $('panelOnda');
   const on = typeof forzar === 'boolean' ? forzar : !p.classList.contains('grande');

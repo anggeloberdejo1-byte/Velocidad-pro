@@ -8,7 +8,7 @@
  * versión de CACHE (v1 -> v2 ...) para que los usuarios reciban la versión
  * nueva en vez de la vieja cacheada.
  */
-const CACHE = "velocidad-pro-v31";
+const CACHE = "velocidad-pro-v32";
 const ARCHIVOS = [
   "./",
   "./index.html",
