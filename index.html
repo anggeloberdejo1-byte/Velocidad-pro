@@ -890,6 +890,7 @@
   .secciones li.tipo-li input[type="text"] { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; color: var(--c); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
   .secciones li.tipo-li input[type="text"]:focus { border-color: var(--surface-2); background: var(--bg); }
   .tipo-li .s-tiempo { white-space: nowrap; }
+  .tipo-li .tipo-tecla { width: 36px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-weight: 700; text-transform: uppercase; padding: 5px 0; border: 1px solid var(--surface-2); border-radius: 6px; background: var(--bg); color: var(--c); }
   @media (max-width: 520px) {
     .clave-fila { flex-wrap: wrap; row-gap: 8px; }
     .golpe-botones { order: 5; }
@@ -1874,6 +1875,7 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
+    suLetra: 'su letra', quitarEsa: 'quita la más cercana de esa señal', teclaT: 'Tecla', teclaApp: 'La {l} ya la usa la app', teclaOcupada: 'La {l} ya es de «{n}»',
     atajoQuitarE: 'quitar E', atajoQuitarSenal: 'quitar campana/paila',
     grande: 'Pantalla grande', tipGrande: 'Pantalla grande: solo la onda, ocupando toda la ventana · tecla G (Esc para salir)',
     tipVelBpm: 'Toca para cambiar el BPM de la canción al 100 % (el de la cuenta). No cambia la velocidad',
@@ -1886,7 +1888,7 @@ const TEXTOS = {
     compasAbrev: 'c.', compasesN: '{n} compases', compas1: '1 compás', anacrusa: 'antes del c.1', partesT: 'Partes',
     creadorT: 'Creador de señales', creadorNota: 'Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila. Mantén el botón apretado donde empieza (la primera vez basta un toque); después, tocarlo te lleva a ella.',
     senalPh: 'Nombre (ej. Masacote)', senalColorT: 'Color', crear: 'Crear', senalSinNombre: 'Ponle un nombre a la señal', senalCreada: 'Listo: «{n}» ya está arriba de la onda', senalPuesta: '{n} desde aquí',
-    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: '«{n}»: toca para ir a la primera (otra vez, a la siguiente) · mantén apretado o Shift+número para marcarla aquí', senalQuitar: 'Quitar tu señal más cercana', senalQuitada: '{n} quitada', tipSenalMas: 'Crear una señal nueva (nombre y color)',
+    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: '«{n}»: toca para ir a la primera (otra vez, a la siguiente) · mantén apretado o su letra en el teclado para marcarla aquí', senalQuitar: 'Quitar tu señal más cercana', senalQuitada: '{n} quitada', tipSenalMas: 'Crear una señal nueva (nombre y color)',
     campana: 'Campana', paila: 'Paila', golpesT: 'Señales (campana, paila y las tuyas)', golpeQuitar: 'Quitar esta señal', mcDesde: 'Desde',
     sinGolpes: 'Todavía no hay señales. Toca ▲ Campana (arriba) o ▼ Paila (abajo) donde cambia.',
     campanaPuesta: '▲ Campana desde aquí', pailaPuesta: '▼ Paila desde aquí', golpeQuitado: 'Señal quitada',
@@ -2016,6 +2018,7 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
+    suLetra: 'its letter', quitarEsa: 'removes the nearest of that cue', teclaT: 'Key', teclaApp: '{l} is already used by the app', teclaOcupada: '{l} already belongs to “{n}”',
     atajoQuitarE: 'remove E', atajoQuitarSenal: 'remove bell/paila',
     grande: 'Big screen', tipGrande: 'Big screen: just the waveform, filling the window · G key (Esc to exit)',
     tipVelBpm: 'Tap to change the song BPM at 100 % (used by the count-in). Speed stays the same',
@@ -2028,7 +2031,7 @@ const TEXTOS = {
     compasAbrev: 'm.', compasesN: '{n} bars', compas1: '1 bar', anacrusa: 'before m.1', partesT: 'Parts',
     creadorT: 'Cue maker', creadorNota: 'Make your own cues (e.g. Masacote) in any color. They show up above the waveform next to Bell and Paila. Hold the button where it starts (the first time a tap is enough); after that, tapping takes you there.',
     senalPh: 'Name (e.g. Masacote)', senalColorT: 'Color', crear: 'Create', senalSinNombre: 'Give the cue a name', senalCreada: 'Done: “{n}” is above the waveform', senalPuesta: '{n} from here',
-    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: '“{n}”: tap to go to the first one (again, the next) · hold or Shift+number to mark it here', senalQuitar: 'Remove your nearest cue', senalQuitada: '{n} removed', tipSenalMas: 'Make a new cue (name and color)',
+    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: '“{n}”: tap to go to the first one (again, the next) · hold or its letter key to mark it here', senalQuitar: 'Remove your nearest cue', senalQuitada: '{n} removed', tipSenalMas: 'Make a new cue (name and color)',
     campana: 'Bell', paila: 'Paila', golpesT: 'Cues (bell, paila and yours)', golpeQuitar: 'Remove this cue', mcDesde: 'From',
     sinGolpes: 'No cues yet. Tap ▲ Bell (up) or ▼ Paila (down) where it changes.',
     campanaPuesta: '▲ Bell from here', pailaPuesta: '▼ Paila from here', golpeQuitado: 'Cue removed',
@@ -4156,6 +4159,11 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'C' && e.shiftKey) borrarCorte();
   else if (k === 'c' || k === 'C') marcarCorte();
   else if (k === 't' || k === 'T') tap();
+  // Tus señales con su letra: la letra marca; Shift+letra quita la más cercana de esa señal
+  else if (k.length === 1 && senalDeTecla(k.toUpperCase())) {
+    const x = senalDeTecla(k.toUpperCase());
+    if (e.shiftKey) quitarSenalCerca(x.id); else ponerGolpe(x.id);
+  }
   // Campana (K) y paila (J): Shift quita la última
   else if ((k === 'K' || k === 'J') && e.shiftKey) quitarGolpe();
   else if (k === 'k' || k === 'K') ponerGolpe('campana');
@@ -4766,6 +4774,37 @@ function pintarEntrosLista() {
   });
 }
 /* ---- Creador de señales: tú eliges el nombre y el color ---- */
+// Cada señal tiene su letra: la primera de su nombre que esté libre (V = voz, M = mambo);
+// si ninguna está libre, la tecla libre más cercana en el teclado.
+const TECLAS_APP = new Set('ABCEFGJKLPRT'.split(''));   // ya usadas por la app
+const TECLADO = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+function posTecla(l) { for (let f = 0; f < 3; f++) { const c = TECLADO[f].indexOf(l); if (c >= 0) return [f, c + f * 0.5]; } return null; }
+function letraLibre(nombre, ocupadas) {
+  const limpio = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+  const libre = (l) => !TECLAS_APP.has(l) && !ocupadas.has(l);
+  for (const l of limpio) if (libre(l)) return l;
+  const p0 = posTecla(limpio[0] || 'H') || [1, 5];
+  let mejor = null, dist = Infinity;
+  for (const fila of TECLADO) for (const l of fila) {
+    if (!libre(l)) continue;
+    const p = posTecla(l), d = Math.hypot(p[0] - p0[0], p[1] - p0[1]);
+    if (d < dist) { dist = d; mejor = l; }
+  }
+  return mejor;
+}
+// Da letra a las señales que no tienen (o que chocan con otra)
+function asignarLetras() {
+  const ocupadas = new Set();
+  let cambio = false;
+  for (const x of tiposSenal) {
+    let l = (x.tecla || '').toUpperCase();
+    if (!/^[A-Z]$/.test(l) || TECLAS_APP.has(l) || ocupadas.has(l)) { l = letraLibre(x.nombre, ocupadas); cambio = cambio || l !== x.tecla; x.tecla = l; }
+    if (l) ocupadas.add(l);
+  }
+  if (cambio) guardarTipos();
+}
+const senalDeTecla = (l) => tiposSenal.find((x) => x.tecla === l);
+
 // Tocar el botón de una señal: a la primera; si ya estás en una, a la siguiente
 function irASenal(id) {
   const lista = golpes.filter((g) => g.v === id).map((g) => g.s).sort((a, b) => a - b);
@@ -4775,10 +4814,11 @@ function irASenal(id) {
   return true;
 }
 // La ✕ de arriba: quita la señal tuya más cercana a donde vas
-function quitarSenalCerca() {
+function quitarSenalCerca(id) {
   if (!cancion) return;
+  if (typeof id !== 'string') id = null;
   let i = -1;
-  golpes.forEach((g, j) => { if (tipoSenal(g.v) && (i < 0 || Math.abs(g.s - pos) < Math.abs(golpes[i].s - pos))) i = j; });
+  golpes.forEach((g, j) => { if (tipoSenal(g.v) && (!id || g.v === id) && (i < 0 || Math.abs(g.s - pos) < Math.abs(golpes[i].s - pos))) i = j; });
   if (i < 0) return;
   const nombre = nombreGolpe(golpes[i].v);
   golpes.splice(i, 1);
@@ -4814,16 +4854,15 @@ function sumarTipos(lista) {
 }
 const tiposDeCancion = () => tiposSenal.filter((x) => golpes.some((g) => g.v === x.id));
 function pintarSenalBotones() {
+  asignarLetras();
   const caja = $('senalBotones');
   caja.innerHTML = '';
   tiposSenal.forEach((x) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.dataset.senal = x.id;
-    const letra = document.createElement('b'); letra.textContent = x.nombre.charAt(0).toUpperCase();
+    const letra = document.createElement('b'); letra.textContent = x.tecla || x.nombre.charAt(0).toUpperCase();
     const nom = document.createElement('span'); nom.textContent = x.nombre;
     b.append(letra, ' ', nom);
-    const i = tiposSenal.indexOf(x);
-    if (i < 9) { const k = document.createElement('sup'); k.textContent = '⇧' + (i + 1); b.append(k); }
     b.setAttribute('aria-label', x.nombre);
     b.style.setProperty('--c', x.color); b.style.setProperty('--t', letraSobre(x.color));
     b.title = t('tipSenal').replace('{n}', x.nombre);
@@ -4855,10 +4894,11 @@ function pintarSenalBotones() {
   const at = $('atajosSenales');
   if (at) {
     at.innerHTML = '';
-    tiposSenal.slice(0, 9).forEach((x, i) => {
-      at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
-        Object.assign(document.createElement('kbd'), { textContent: String(i + 1) }), ' ' + x.nombre + ' · ');
+    tiposSenal.forEach((x) => {
+      if (x.tecla) at.append(Object.assign(document.createElement('kbd'), { textContent: x.tecla }), ' ' + x.nombre + ' · ');
     });
+    if (tiposSenal.some((x) => x.tecla)) at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
+      Object.assign(document.createElement('kbd'), { textContent: t('suLetra') }), ' ' + t('quitarEsa') + ' · ');
     if (tiposSenal.length) at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
       Object.assign(document.createElement('kbd'), { textContent: '0' }), ' ' + t('senalQuitar') + ' · ');
   }
@@ -4893,7 +4933,20 @@ function pintarTipos() {
       golpes = golpes.filter((g) => g.v !== x.id);
       guardarTipos(); guardarCancion(); pintarSenalBotones(); pintarTipos(); pintarGolpesLista();
     }, t('borrar') + ' ' + x.nombre);
-    li.append(c, n, k, borrar);
+    // La tecla de esta señal (se puede cambiar)
+    const tecla = document.createElement('input');
+    tecla.type = 'text'; tecla.maxLength = 1; tecla.className = 'tipo-tecla'; tecla.value = x.tecla || '';
+    tecla.setAttribute('aria-label', t('teclaT') + ' ' + x.nombre); tecla.title = t('teclaT');
+    tecla.addEventListener('keydown', (e) => e.stopPropagation());
+    tecla.addEventListener('change', () => {
+      const l = tecla.value.toUpperCase();
+      const otra = tiposSenal.find((y) => y !== x && y.tecla === l);
+      if (!/^[A-Z]$/.test(l)) { tecla.value = x.tecla || ''; return; }
+      if (TECLAS_APP.has(l)) { aviso(t('teclaApp').replace('{l}', l)); tecla.value = x.tecla || ''; return; }
+      if (otra) { aviso(t('teclaOcupada').replace('{l}', l).replace('{n}', otra.nombre)); tecla.value = x.tecla || ''; return; }
+      x.tecla = l; tecla.value = l; guardarTipos(); pintarSenalBotones();
+    });
+    li.append(c, n, tecla, k, borrar);
     ul.appendChild(li);
   });
 }
