@@ -1850,7 +1850,7 @@ const TEXTOS = {
     tabVelocidad: 'Velocidad', tabLoop: 'Loop', tabMarcas: 'Marcas',
     marcasNota: 'Arregla aquí lo que marcaste. «Aquí» pone el punto donde va sonando; − y + lo mueven 50 ms. Con BPM puedes cambiar cuántos compases dura.',
     entrosT: 'Tus entradas (E)', sinEntros: 'Todavía no hay E. Mantén el botón E (o la tecla E) donde entras tú.', clavesT: 'Clave', sinClaves: 'Todavía no marcaste la clave. Toca 2-3 o 3-2 arriba de la onda.',
-    mcEmpieza: 'Empieza', mcTermina: 'Termina', mcDura: 'Dura', mcEntras: 'Entras', mcCambia: 'Cambia', mcLoop: 'Loop', mcTema: 'Todo el tema en {c}', mcCambiaA: 'Cambia a {c}', mcVoltear: 'Cambiar a {c}', tabSubida: 'Subida', tabSonido: 'Sonido',
+    mcEmpieza: 'Empieza', mcTermina: 'Termina', mcDura: 'Dura', mcEntras: 'Entras', mcCambia: 'Cambia', mcLoop: 'Loop', mcTema: 'Todo el tema en {c}', mcCambiaA: 'Cambia a {c}', mcSigueEn: 'Sigue en {c}', claveSigue: 'Sigue en {c} desde aquí', mcVoltear: 'Cambiar a {c}', tabSubida: 'Subida', tabSonido: 'Sonido',
     velocidad: 'Velocidad', irABpm: 'Ir a BPM', ir: 'Ir',
     tono: 'Tono', fina: 'Afinación fina',
     vinilo: 'Modo vinilo', viniloNota: 'El tono sube y baja junto con la velocidad, como un tocadiscos.',
@@ -1996,7 +1996,7 @@ const TEXTOS = {
     tabVelocidad: 'Speed', tabLoop: 'Loop', tabMarcas: 'Marks',
     marcasNota: 'Fix what you marked here. “Here” puts the point where it is playing; − and + move it 50 ms. With a BPM you can change how many bars it lasts.',
     entrosT: 'Your entrances (E)', sinEntros: 'No E yet. Hold the E button (or the E key) where you come in.', clavesT: 'Clave', sinClaves: 'No clave marked yet. Tap 2-3 or 3-2 above the waveform.',
-    mcEmpieza: 'Starts', mcTermina: 'Ends', mcDura: 'Lasts', mcEntras: 'You enter', mcCambia: 'Changes', mcLoop: 'Loop', mcTema: 'Whole song in {c}', mcCambiaA: 'Changes to {c}', mcVoltear: 'Switch to {c}', tabSubida: 'Ramp up', tabSonido: 'Sound',
+    mcEmpieza: 'Starts', mcTermina: 'Ends', mcDura: 'Lasts', mcEntras: 'You enter', mcCambia: 'Changes', mcLoop: 'Loop', mcTema: 'Whole song in {c}', mcCambiaA: 'Changes to {c}', mcSigueEn: 'Still in {c}', claveSigue: 'Still in {c} from here', mcVoltear: 'Switch to {c}', tabSubida: 'Ramp up', tabSonido: 'Sound',
     velocidad: 'Speed', irABpm: 'Go to BPM', ir: 'Go',
     tono: 'Pitch', fina: 'Fine tune',
     vinilo: 'Vinyl mode', viniloNota: 'Pitch rises and falls with the speed, like a turntable.',
@@ -5062,7 +5062,7 @@ function pintarClavesLista() {
   claves.forEach((c, i) => {
     const li = document.createElement('li'); li.className = 'marca-card clave';
     const n = document.createElement('span'); n.className = 's-nombre';
-    n.textContent = (i === 0 ? t('mcTema') : t('mcCambiaA')).replace('{c}', c.v);
+    n.textContent = (i === 0 ? t('mcTema') : c.v === claves[i - 1].v ? t('mcSigueEn') : t('mcCambiaA')).replace('{c}', c.v);
     const cab = cabezaMarca(n, i === 0 ? null : c.s, null, i === 0 ? null : () => irAntes(c.s));
     if (i === 0) cab.querySelector('.s-compas').textContent = '';
     cab.append(chipMarca('→ ' + otra(c.v), () => { c.v = otra(c.v); listo(); }, t('mcVoltear').replace('{c}', otra(c.v))));
@@ -5576,7 +5576,10 @@ function claveEn(muestra) {
 function ordenarClaves() {
   claves.sort((a, b) => a.s - b.s);
   if (claves.length) claves[0].s = 0;
-  claves = claves.filter((c, i) => i === 0 || c.v !== claves[i - 1].v);
+  // Se permiten marcas seguidas de la misma clave (ej. otro 3-2 para recordar que sigue en 3-2);
+  // solo se juntan las que quedan casi en el mismo sitio
+  const junto = cancion ? cancion.sr * 0.5 : 1;
+  claves = claves.filter((c, i) => i === 0 || c.s - claves[i - 1].s > junto);
 }
 function ponerClave(v) {
   if (!cancion) return;
@@ -5584,12 +5587,10 @@ function ponerClave(v) {
   if (!claves.length || pos < cancion.sr * 1) {
     if (claves.length) claves[0].v = v; else claves.push({ s: 0, v });
     aviso(t('claveTema').replace('{c}', v));
-  } else if (actual.v === v) {
-    return;
   } else {
     const cerca = claves.findIndex((c) => Math.abs(c.s - pos) < cancion.sr * 0.5);
     if (cerca > 0) claves[cerca].v = v; else claves.push({ s: pos, v });
-    aviso(t('claveCambio').replace('{c}', v));
+    aviso(t(actual.v === v ? 'claveSigue' : 'claveCambio').replace('{c}', v));
   }
   ordenarClaves();
   guardarCancion();
