@@ -307,6 +307,18 @@
   /* ---- Onda y transporte ---- */
 
   .onda-wrap { position: relative; }
+  /* Pantalla grande: la onda sola ocupando toda la ventana (tecla G o el botón de las 4 esquinas) */
+  body.onda-grande { overflow: hidden; }
+  .panel-onda.grande {
+    position: fixed; inset: 0; z-index: 60; margin: 0; border-radius: 0; max-width: none;
+    display: flex; flex-direction: column; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    overflow: auto; background: var(--bg);
+  }
+  .panel-onda.grande .onda-wrap { flex: 1 1 auto; min-height: 220px; display: flex; }
+  .panel-onda.grande #onda { height: auto; flex: 1 1 auto; min-height: 220px; }
+  .panel-onda.grande .mapa { flex: none; }
+  #btnGrande { display: inline-flex; align-items: center; justify-content: center; }
+  .panel-onda.grande #btnGrande { background: var(--brass); color: var(--bg); border-color: var(--brass); }
   #onda {
     display: block;
     width: 100%;
@@ -861,6 +873,7 @@
   #golpeQuitar { color: var(--parchment-dim); }
   /* Tus señales (creadas con el creador), cada una con su color */
   .senal-botones { display: flex; flex-wrap: wrap; gap: 6px; }
+  .senal-botones .chip sup { font-size: 9px; opacity: 0.7; margin-left: 1px; }
   .senal-botones .chip { color: var(--c); border-color: var(--c); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; max-width: 160px; }
   .senal-botones .chip span { overflow: hidden; text-overflow: ellipsis; }
   .senal-botones .chip.dentro { background: var(--c); color: var(--t, #fff); }
@@ -1132,7 +1145,7 @@
     <span class="vel-mini-bpm-et" id="velMiniBpmEt" data-i18n="al100" hidden>BPM al 100 %</span>
   </section>
 
-  <section class="panel">
+  <section class="panel panel-onda" id="panelOnda">
     <div class="clave-fila">
       <div class="entro-grupo">
         <button class="chip" type="button" id="btnEntro" data-tip="tipEntro" data-i18n-aria="entroBtn" aria-label="Entro"><b>E</b> <span data-i18n="entroBtn">Entro</span></button>
@@ -1169,6 +1182,7 @@
         <button class="chip" id="zoom" type="button" data-tip="tipZoom" data-i18n="acercar">Acercar</button>
         <button class="chip" id="zoomMas" type="button" data-tip="tipZoomMas" data-i18n-aria="acercarMas" aria-label="Acercar más">+</button>
         <button class="chip" id="btnCorte" type="button" data-tip="tipCorte" data-i18n="corteBtn">Corte</button>
+        <button class="chip" id="btnGrande" type="button" data-tip="tipGrande" data-i18n-aria="grande" aria-label="Pantalla grande"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </span>
       <span class="mono" id="tTotal">0:00</span>
     </div>
@@ -1470,10 +1484,13 @@
     <kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="atajoVel">velocidad</span> ·
     <kbd>A</kbd><kbd>B</kbd> <span data-i18n="atajoAB">marcar</span> ·
     <kbd>L</kbd> <span data-i18n="atajoLoop">poner/quitar loop</span> ·
-    <kbd>Z</kbd> <span data-i18n="acercar">Acercar</span> · <kbd>−</kbd><kbd>+</kbd> zoom ·
-    <kbd>E</kbd> <span data-i18n="atajoEntro">donde entro</span> ·
+    <kbd>F</kbd> <span data-i18n="acercar">Acercar</span> · <kbd>−</kbd><kbd>+</kbd> zoom ·
+    <kbd>G</kbd> <span data-i18n="grande">Pantalla grande</span> (<kbd>Esc</kbd>) ·
+    <kbd>E</kbd> <span data-i18n="atajoEntro">donde entro</span> · <kbd>Shift</kbd>+<kbd>E</kbd> <span data-i18n="atajoQuitarE">quitar E</span> ·
     <kbd>R</kbd> <span data-i18n="atajoRitmo">ritmo</span> · <kbd>Shift</kbd>+<kbd>R</kbd> <span data-i18n="atajoBorrarRitmo">borrar ritmo</span> ·
     <kbd>C</kbd> <span data-i18n="atajoCorte">corte</span> · <kbd>Shift</kbd>+<kbd>C</kbd> <span data-i18n="atajoBorrarCorte">borrar corte</span> ·
+    <kbd>K</kbd> <span data-i18n="campana">Campana</span> · <kbd>J</kbd> <span data-i18n="paila">Paila</span> · <kbd>Shift</kbd>+<kbd>K</kbd> <span data-i18n="atajoQuitarSenal">quitar señal</span> ·
+    <span id="atajosSenales"></span>
     <kbd>T</kbd> Tap ·
     <kbd>0</kbd>–<kbd>9</kbd> <span data-i18n="atajoPartes">ir a 0 %…90 %</span> ·
     <kbd>P</kbd> <span data-i18n="atajoPartitura">partitura</span>
@@ -1857,6 +1874,8 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
+    atajoQuitarE: 'quitar E', atajoQuitarSenal: 'quitar campana/paila',
+    grande: 'Pantalla grande', tipGrande: 'Pantalla grande: solo la onda, ocupando toda la ventana · tecla G (Esc para salir)',
     tipVelBpm: 'Toca para cambiar el BPM de la canción al 100 % (el de la cuenta). No cambia la velocidad',
     bpm100: 'BPM al 100 %: {n} (la cuenta va con este)', al100: 'BPM al 100 %', bpmPh: 'BPM 100%',
     estructuraT: 'Estructura', estructuraNota: 'Todo lo que marcaste (partes, ritmos, cortes, campana y paila, clave y tu entrada) con su número de compás.',
@@ -1867,11 +1886,11 @@ const TEXTOS = {
     compasAbrev: 'c.', compasesN: '{n} compases', compas1: '1 compás', anacrusa: 'antes del c.1', partesT: 'Partes',
     creadorT: 'Creador de señales', creadorNota: 'Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila. Mantén el botón apretado donde empieza (la primera vez basta un toque); después, tocarlo te lleva a ella.',
     senalPh: 'Nombre (ej. Masacote)', senalColorT: 'Color', crear: 'Crear', senalSinNombre: 'Ponle un nombre a la señal', senalCreada: 'Listo: «{n}» ya está arriba de la onda', senalPuesta: '{n} desde aquí',
-    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: '«{n}»: toca para ir a la primera (otra vez, a la siguiente) · mantén apretado para marcarla aquí', senalQuitar: 'Quitar tu señal más cercana', senalQuitada: '{n} quitada', tipSenalMas: 'Crear una señal nueva (nombre y color)',
+    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: '«{n}»: toca para ir a la primera (otra vez, a la siguiente) · mantén apretado o Shift+número para marcarla aquí', senalQuitar: 'Quitar tu señal más cercana', senalQuitada: '{n} quitada', tipSenalMas: 'Crear una señal nueva (nombre y color)',
     campana: 'Campana', paila: 'Paila', golpesT: 'Señales (campana, paila y las tuyas)', golpeQuitar: 'Quitar esta señal', mcDesde: 'Desde',
     sinGolpes: 'Todavía no hay señales. Toca ▲ Campana (arriba) o ▼ Paila (abajo) donde cambia.',
     campanaPuesta: '▲ Campana desde aquí', pailaPuesta: '▼ Paila desde aquí', golpeQuitado: 'Señal quitada',
-    tipCampana: 'Toca donde se sube a campana (arriba). Es solo una señal', tipPaila: 'Toca donde se baja a paila (abajo). Es solo una señal', tipGolpeQuitar: 'Quita la última señal de campana o paila',
+    tipCampana: 'Toca donde se sube a campana (arriba). Es solo una señal · tecla K', tipPaila: 'Toca donde se baja a paila (abajo). Es solo una señal · tecla J', tipGolpeQuitar: 'Quita la última señal de campana o paila',
     eEntro: 'Entro yo', eClave: 'Clave', eEntraEn: 'entra en el tiempo {n}',
     ritmoBtn: 'Ritmo', ritmosT: 'Ritmos y partes', ritmoNombreT: '¿Qué ritmo o parte es?', ritmoPh: 'Ej. Mambo, Moña, Guaguancó', sinNombre: 'Sin nombre',
     ritmoInicio: 'Empieza el ritmo. Toca «Ritmo» (o R) otra vez donde termina.', ritmoGuardado: 'Ritmo guardado: {n}', ritmoBorrado: 'Ritmo borrado',
@@ -1997,6 +2016,8 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
+    atajoQuitarE: 'remove E', atajoQuitarSenal: 'remove bell/paila',
+    grande: 'Big screen', tipGrande: 'Big screen: just the waveform, filling the window · G key (Esc to exit)',
     tipVelBpm: 'Tap to change the song BPM at 100 % (used by the count-in). Speed stays the same',
     bpm100: 'BPM at 100 %: {n} (the count-in uses it)', al100: 'BPM at 100 %', bpmPh: 'BPM 100%',
     estructuraT: 'Structure', estructuraNota: 'Everything you marked (parts, rhythms, breaks, bell and paila, clave and your entrance) with its bar number.',
@@ -2007,11 +2028,11 @@ const TEXTOS = {
     compasAbrev: 'm.', compasesN: '{n} bars', compas1: '1 bar', anacrusa: 'before m.1', partesT: 'Parts',
     creadorT: 'Cue maker', creadorNota: 'Make your own cues (e.g. Masacote) in any color. They show up above the waveform next to Bell and Paila. Hold the button where it starts (the first time a tap is enough); after that, tapping takes you there.',
     senalPh: 'Name (e.g. Masacote)', senalColorT: 'Color', crear: 'Create', senalSinNombre: 'Give the cue a name', senalCreada: 'Done: “{n}” is above the waveform', senalPuesta: '{n} from here',
-    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: '“{n}”: tap to go to the first one (again, the next) · hold to mark it here', senalQuitar: 'Remove your nearest cue', senalQuitada: '{n} removed', tipSenalMas: 'Make a new cue (name and color)',
+    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: '“{n}”: tap to go to the first one (again, the next) · hold or Shift+number to mark it here', senalQuitar: 'Remove your nearest cue', senalQuitada: '{n} removed', tipSenalMas: 'Make a new cue (name and color)',
     campana: 'Bell', paila: 'Paila', golpesT: 'Cues (bell, paila and yours)', golpeQuitar: 'Remove this cue', mcDesde: 'From',
     sinGolpes: 'No cues yet. Tap ▲ Bell (up) or ▼ Paila (down) where it changes.',
     campanaPuesta: '▲ Bell from here', pailaPuesta: '▼ Paila from here', golpeQuitado: 'Cue removed',
-    tipCampana: 'Tap where it goes up to bell. Just a cue', tipPaila: 'Tap where it goes down to paila. Just a cue', tipGolpeQuitar: 'Removes the last bell or paila cue',
+    tipCampana: 'Tap where it goes up to bell. Just a cue · K key', tipPaila: 'Tap where it goes down to paila. Just a cue · J key', tipGolpeQuitar: 'Removes the last bell or paila cue',
     eEntro: 'I come in', eClave: 'Clave', eEntraEn: 'comes in on beat {n}',
     ritmoBtn: 'Rhythm', ritmosT: 'Rhythms and parts', ritmoNombreT: 'Which rhythm or part is it?', ritmoPh: 'E.g. Mambo, Moña, Guaguancó', sinNombre: 'No name',
     ritmoInicio: 'Rhythm started. Tap “Rhythm” (or R) again where it ends.', ritmoGuardado: 'Rhythm saved: {n}', ritmoBorrado: 'Rhythm deleted',
@@ -4124,6 +4145,8 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'b' || k === 'B') marcar('b');
   else if (k === 'l' || k === 'L') alternarLoop();
   else if (k === 'f' || k === 'F') alternarZoom();
+  else if (k === 'g' || k === 'G') alternarGrande();
+  else if (k === 'Escape' && $('panelOnda').classList.contains('grande')) alternarGrande(false);
   else if (k === '+' || k === '=') cambiarZoom(1);
   else if (k === '-' || k === '_') cambiarZoom(-1);
   else if (k === 'R' && e.shiftKey) borrarRitmo();
@@ -4133,6 +4156,17 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'C' && e.shiftKey) borrarCorte();
   else if (k === 'c' || k === 'C') marcarCorte();
   else if (k === 't' || k === 'T') tap();
+  // Campana (K) y paila (J): Shift quita la última
+  else if ((k === 'K' || k === 'J') && e.shiftKey) quitarGolpe();
+  else if (k === 'k' || k === 'K') ponerGolpe('campana');
+  else if (k === 'j' || k === 'J') ponerGolpe('paila');
+  // Tus señales: Shift+1 la primera, Shift+2 la segunda… · Shift+0 quita la tuya más cercana
+  else if (e.shiftKey && /^Digit[0-9]$/.test(e.code)) {
+    e.preventDefault();
+    const n = +e.code.slice(5);
+    if (n === 0) quitarSenalCerca();
+    else if (tiposSenal[n - 1]) ponerGolpe(tiposSenal[n - 1].id);
+  }
   else if (k === 'p' || k === 'P') alternarPartitura();
   else if (k === 'Home') { if (loop.on) irA(loop.a); else volverAlPrincipio(); }
   else if (/^[0-9]$/.test(k) && !e.shiftKey) {
@@ -4788,6 +4822,8 @@ function pintarSenalBotones() {
     const letra = document.createElement('b'); letra.textContent = x.nombre.charAt(0).toUpperCase();
     const nom = document.createElement('span'); nom.textContent = x.nombre;
     b.append(letra, ' ', nom);
+    const i = tiposSenal.indexOf(x);
+    if (i < 9) { const k = document.createElement('sup'); k.textContent = '⇧' + (i + 1); b.append(k); }
     b.setAttribute('aria-label', x.nombre);
     b.style.setProperty('--c', x.color); b.style.setProperty('--t', letraSobre(x.color));
     b.title = t('tipSenal').replace('{n}', x.nombre);
@@ -4815,6 +4851,17 @@ function pintarSenalBotones() {
   };
   caja.appendChild(mas);
   senalVista = '';
+  // Al pie: «Shift+1 Masacote · Shift+2 Bongó · Shift+0 quitar la tuya más cercana»
+  const at = $('atajosSenales');
+  if (at) {
+    at.innerHTML = '';
+    tiposSenal.slice(0, 9).forEach((x, i) => {
+      at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
+        Object.assign(document.createElement('kbd'), { textContent: String(i + 1) }), ' ' + x.nombre + ' · ');
+    });
+    if (tiposSenal.length) at.append(Object.assign(document.createElement('kbd'), { textContent: 'Shift' }), '+',
+      Object.assign(document.createElement('kbd'), { textContent: '0' }), ' ' + t('senalQuitar') + ' · ');
+  }
 }
 function pintarMuestras() {
   const caja = $('senalMuestras');
@@ -5492,6 +5539,18 @@ function quitarGolpe() {
   aviso(t('golpeQuitado'));
 }
 let golpeVista = '', senalVista = '';
+function alternarGrande(forzar) {
+  const p = $('panelOnda');
+  const on = typeof forzar === 'boolean' ? forzar : !p.classList.contains('grande');
+  p.classList.toggle('grande', on);
+  document.body.classList.toggle('onda-grande', on);
+  $('btnGrande').setAttribute('aria-pressed', on ? 'true' : 'false');
+  guardarPref('ondaGrande', on);
+  baseSucia = true;
+  if (zoomOn && typeof centrarZoom === 'function') centrarZoom();
+}
+$('btnGrande').addEventListener('click', () => alternarGrande());
+if (leerPref('ondaGrande', false)) alternarGrande(true);
 function pintarGolpes(W, H, dpr) {
   const i = golpeEn(pos), v = i >= 0 ? golpes[i].v : null;
   const firma = v + '|' + i + '|' + golpes.length;
@@ -5510,16 +5569,22 @@ function pintarGolpes(W, H, dpr) {
   if (!golpes.length) return;
   g2.font = `700 ${11 * dpr}px "Work Sans", sans-serif`;
   g2.textBaseline = 'top';
-  const th = 16 * dpr;
+  const th = 16 * dpr, paso = 18 * dpr, y0 = 54 * dpr;
+  // Cada letrero va en la primera fila donde no se monte con otro (más filas si la onda es más alta)
+  const filas = Math.max(2, Math.floor((H * 0.62 - y0) / paso));
+  const finFila = new Array(filas).fill(-Infinity);
   golpes.forEach((g) => {
     const x = Math.round(aX(g.s));
     if (x < -120 * dpr || x > W) return;
-    const y = (esArribaAbajo(g.v) ? 54 : 72) * dpr;
     const texto = nombreGolpe(g.v), color = colorGolpe(g.v);
     g2.fillStyle = color;
     g2.fillRect(x - dpr, 0, 2 * dpr, H);
     const tw = g2.measureText(texto).width + 8 * dpr;
     const lx = Math.max(0, Math.min(W - tw, x));
+    let fila = finFila.findIndex((f) => f <= lx - 3 * dpr);
+    if (fila < 0) fila = finFila.indexOf(Math.min(...finFila));
+    finFila[fila] = lx + tw;
+    const y = y0 + fila * paso;
     g2.fillRect(lx, y, tw, th);
     g2.fillStyle = letraSobre(color);
     g2.fillText(texto, lx + 4 * dpr, y + 2.5 * dpr);
