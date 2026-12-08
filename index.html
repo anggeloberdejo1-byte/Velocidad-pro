@@ -325,6 +325,9 @@
   .panel-onda.grande .tiempos .mono { font-size: 18px; }
   .panel-onda.grande .mapa { height: 26px; }
   .panel-onda.grande .mapa { flex: none; }
+  .panel-onda.grande .vel-mini { margin: 0 0 6px; flex: none; }
+  .panel-onda.grande .vel-mini-valor { font-size: 26px; }
+  .panel-onda.grande .vel-mini-bpm { font-size: 15px; }
   #btnGrande { display: inline-flex; align-items: center; justify-content: center; }
   /* En el celular (sin teclado) no hace falta el botón de atajos; en ventanas angostas, botones más justos */
   @media (hover: none) { #btnAtajos { display: none; } }
@@ -1164,7 +1167,7 @@
   </section>
 
   <!-- Velocidad siempre a la vista, arriba de la onda -->
-  <section class="panel vel-mini" aria-label="Velocidad">
+  <section class="panel vel-mini" id="velMiniPanel" aria-label="Velocidad">
     <span class="tempo-label" data-i18n="velocidad">Velocidad</span>
     <div class="vel-mini-control">
       <button class="tempo-step" id="velMenos" type="button" data-tip="tipMenos" aria-label="−1%">−</button>
@@ -5717,6 +5720,9 @@ function alternarGrande(forzar) {
   const p = $('panelOnda');
   const on = typeof forzar === 'boolean' ? forzar : !p.classList.contains('grande');
   p.classList.toggle('grande', on);
+  // La velocidad entra también en la pantalla grande (arriba de la onda) y vuelve a su sitio al salir
+  const vel = $('velMiniPanel');
+  if (on) p.prepend(vel); else p.before(vel);
   ondaGrande = on;
   document.body.classList.toggle('onda-grande', on);
   $('btnGrande').setAttribute('aria-pressed', on ? 'true' : 'false');
