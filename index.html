@@ -809,6 +809,8 @@
   .vel-mini-bpm { background: transparent; border: 1px dashed transparent; border-radius: 6px; padding: 3px 6px; margin-left: -10px; cursor: text; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--parchment-dim); }
   .vel-mini-bpm:hover { border-color: var(--brass); color: var(--parchment); }
   .vel-mini-bpm:empty { display: none; }
+  .vel-mini-bpm-et { order: 2; font-size: 11px; color: var(--parchment-dim); white-space: nowrap; }
+  .vel-mini-bpm-et[hidden] { display: none; }
   .vel-mini-bpm-in { width: 86px; margin-left: -6px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 4px 6px; }
   @media (max-width: 520px) {
     .panel.vel-mini { flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; }
@@ -843,10 +845,25 @@
   .golpe-botones button[data-golpe="campana"][aria-pressed="true"] { background: var(--campana); color: #fff; }
   .golpe-botones button[data-golpe="paila"][aria-pressed="true"] { background: var(--paila); color: #fff; }
   #golpeQuitar { color: var(--parchment-dim); }
+  /* Tus señales (creadas con el creador), cada una con su color */
+  .senal-botones { display: flex; flex-wrap: wrap; gap: 6px; }
+  .senal-botones .chip { color: var(--c); border-color: var(--c); font-weight: 700; white-space: nowrap; }
+  .senal-botones .chip.dentro { background: var(--c); color: var(--t, #fff); }
+  .senal-botones .senal-mas { color: var(--parchment-dim); border-style: dashed; }
+  .creador-fila { display: flex; gap: 8px; align-items: center; }
+  .creador-fila input[type="text"] { flex: 1; min-width: 0; }
+  .creador-fila input[type="color"], .tipo-li input[type="color"] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--surface-2); border-radius: 8px; background: var(--bg); cursor: pointer; flex: none; }
+  .muestras { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .muestras button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .muestras button[aria-pressed="true"] { border-color: var(--parchment); }
+  .secciones li.tipo-li input[type="text"] { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; color: var(--c); background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
+  .secciones li.tipo-li input[type="text"]:focus { border-color: var(--surface-2); background: var(--bg); }
+  .tipo-li .s-tiempo { white-space: nowrap; }
   @media (max-width: 520px) {
     .clave-fila { flex-wrap: wrap; row-gap: 8px; }
     .golpe-botones { order: 5; }
     #golpeQuitar { order: 6; }
+    .senal-botones { order: 7; flex-basis: 100%; justify-content: flex-end; }
   }
   @media (min-width: 900px) and (hover: hover) { .clave-botones button { font-size: 16px; padding: 7px 16px; } }
 
@@ -1092,7 +1109,8 @@
     </div>
     <button class="vel-mini-valor" id="velMiniValor" type="button" data-tip="tipVel100"><span id="velMiniPct">100</span><span class="unit">%</span></button>
     <button class="vel-mini-bpm" id="velMiniBpm" type="button" data-tip="tipVelBpm"></button>
-    <input type="number" class="vel-mini-bpm-in" id="velMiniBpmIn" min="20" max="400" step="0.1" inputmode="decimal" aria-label="BPM" hidden>
+    <input type="number" class="vel-mini-bpm-in" id="velMiniBpmIn" min="30" max="400" step="0.1" inputmode="decimal" aria-label="BPM al 100 %" data-i18n-ph="bpmPh" placeholder="BPM 100%" hidden>
+    <span class="vel-mini-bpm-et" id="velMiniBpmEt" data-i18n="al100" hidden>BPM al 100 %</span>
   </section>
 
   <section class="panel">
@@ -1108,6 +1126,7 @@
         <button type="button" data-golpe="paila" aria-pressed="false" data-tip="tipPaila"><span aria-hidden="true">▼</span> <span data-i18n="paila">Paila</span></button>
       </div>
       <button class="chip" type="button" id="golpeQuitar" data-tip="tipGolpeQuitar" data-i18n-aria="golpeQuitar" aria-label="Quitar esta señal" hidden>✕</button>
+      <div class="senal-botones" id="senalBotones"></div>
       <span class="clave-titulo" data-i18n="clave">Clave</span>
       <div class="clave-botones" id="claveBotones">
         <button type="button" data-clave="2-3" aria-pressed="false" data-tip="tipClave">2-3</button>
@@ -1290,6 +1309,17 @@
   <!-- Marcas: arreglar cada ritmo, corte, E y clave como el loop -->
   <section class="panel vista" id="vista-marcas" hidden>
     <p class="nota" style="margin:0 0 6px" data-i18n="marcasNota">Arregla aquí lo que marcaste. «Aquí» pone el punto donde va sonando; − y + lo mueven 50 ms. Con BPM puedes cambiar cuántos compases dura.</p>
+    <div class="bloque" id="creadorSenales">
+      <span class="tempo-label" data-i18n="creadorT">Creador de señales</span>
+      <p class="nota" style="margin:6px 0 10px" data-i18n="creadorNota">Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila: tócalas donde empieza.</p>
+      <div class="creador-fila">
+        <input type="color" id="senalColor" value="#2bb3a3" data-i18n-aria="senalColorT" aria-label="Color">
+        <input type="text" id="senalNombre" maxlength="24" data-i18n-ph="senalPh" placeholder="Nombre (ej. Masacote)">
+        <button class="boton principal" id="senalCrear" type="button" data-i18n="crear">Crear</button>
+      </div>
+      <div class="muestras" id="senalMuestras"></div>
+      <ul class="secciones" id="listaTipos"></ul>
+    </div>
     <div class="bloque">
       <span class="tempo-label marca-titulo ritmo" data-i18n="ritmosT">Ritmos marcados</span>
       <ul class="secciones" id="listaRitmos"></ul>
@@ -1808,14 +1838,18 @@ const TEXTOS = {
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
     tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
-    tipVelBpm: 'Toca para escribir el BPM al que quieres practicar',
+    tipVelBpm: 'Toca para cambiar el BPM de la canción al 100 % (el de la cuenta). No cambia la velocidad',
+    bpm100: 'BPM al 100 %: {n} (la cuenta va con este)', al100: 'BPM al 100 %', bpmPh: 'BPM 100%',
     estructuraT: 'Estructura', estructuraNota: 'Todo lo que marcaste (partes, ritmos, cortes, campana y paila, clave y tu entrada) con su número de compás.',
     copiarEstructura: 'Copiar', exportarEstructura: 'Exportar estructura',
     tipCopiarEstructura: 'Copia la estructura como texto, para pegarla donde quieras',
     tipExportarEstructura: 'Baja un archivo con la estructura y los compases, para pasarlo al transcriptor',
     estructuraCopiada: 'Estructura copiada', estructuraVacia: 'Todavía no has marcado nada', sinCompases: 'Sin BPM no se pueden contar los compases',
     compasAbrev: 'c.', compasesN: '{n} compases', compas1: '1 compás', anacrusa: 'antes del c.1', partesT: 'Partes',
-    campana: 'Campana', paila: 'Paila', golpesT: 'Campana y paila', golpeQuitar: 'Quitar esta señal', mcDesde: 'Desde',
+    creadorT: 'Creador de señales', creadorNota: 'Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila: tócalas donde empieza.',
+    senalPh: 'Nombre (ej. Masacote)', senalColorT: 'Color', crear: 'Crear', senalSinNombre: 'Ponle un nombre a la señal', senalCreada: 'Listo: «{n}» ya está arriba de la onda', senalPuesta: '{n} desde aquí',
+    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: 'Toca donde empieza «{n}»', tipSenalMas: 'Crear una señal nueva (nombre y color)',
+    campana: 'Campana', paila: 'Paila', golpesT: 'Señales (campana, paila y las tuyas)', golpeQuitar: 'Quitar esta señal', mcDesde: 'Desde',
     sinGolpes: 'Todavía no hay señales. Toca ▲ Campana (arriba) o ▼ Paila (abajo) donde cambia.',
     campanaPuesta: '▲ Campana desde aquí', pailaPuesta: '▼ Paila desde aquí', golpeQuitado: 'Señal quitada',
     tipCampana: 'Toca donde se sube a campana (arriba). Es solo una señal', tipPaila: 'Toca donde se baja a paila (abajo). Es solo una señal', tipGolpeQuitar: 'Quita la última señal de campana o paila',
@@ -1944,14 +1978,18 @@ const TEXTOS = {
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
     tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
-    tipVelBpm: 'Tap to type the BPM you want to practice at',
+    tipVelBpm: 'Tap to change the song BPM at 100 % (used by the count-in). Speed stays the same',
+    bpm100: 'BPM at 100 %: {n} (the count-in uses it)', al100: 'BPM at 100 %', bpmPh: 'BPM 100%',
     estructuraT: 'Structure', estructuraNota: 'Everything you marked (parts, rhythms, breaks, bell and paila, clave and your entrance) with its bar number.',
     copiarEstructura: 'Copy', exportarEstructura: 'Export structure',
     tipCopiarEstructura: 'Copy the structure as text, to paste it anywhere',
     tipExportarEstructura: 'Download a file with the structure and bars, to pass it to the transcriber',
     estructuraCopiada: 'Structure copied', estructuraVacia: 'You have not marked anything yet', sinCompases: 'Without BPM the bars cannot be counted',
     compasAbrev: 'm.', compasesN: '{n} bars', compas1: '1 bar', anacrusa: 'before m.1', partesT: 'Parts',
-    campana: 'Bell', paila: 'Paila', golpesT: 'Bell and paila', golpeQuitar: 'Remove this cue', mcDesde: 'From',
+    creadorT: 'Cue maker', creadorNota: 'Make your own cues (e.g. Masacote) in any color. They show up above the waveform next to Bell and Paila: tap them where it starts.',
+    senalPh: 'Name (e.g. Masacote)', senalColorT: 'Color', crear: 'Create', senalSinNombre: 'Give the cue a name', senalCreada: 'Done: “{n}” is above the waveform', senalPuesta: '{n} from here',
+    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: 'Tap where “{n}” starts', tipSenalMas: 'Make a new cue (name and color)',
+    campana: 'Bell', paila: 'Paila', golpesT: 'Cues (bell, paila and yours)', golpeQuitar: 'Remove this cue', mcDesde: 'From',
     sinGolpes: 'No cues yet. Tap ▲ Bell (up) or ▼ Paila (down) where it changes.',
     campanaPuesta: '▲ Bell from here', pailaPuesta: '▼ Paila from here', golpeQuitado: 'Cue removed',
     tipCampana: 'Tap where it goes up to bell. Just a cue', tipPaila: 'Tap where it goes down to paila. Just a cue', tipGolpeQuitar: 'Removes the last bell or paila cue',
@@ -2064,6 +2102,7 @@ let cortes = [];          // [{ a, b }] en muestras, guardados por canción
 let corteAbierto = null;
 let ritmos = [];          // [{ a, b, nombre }] en muestras
 let ritmoAbierto = null;
+let tiposSenal = [];      // tus señales: [{ id, nombre, color }] (las mismas en todas las canciones)
 let golpes = [];          // [{ s, v }]: señales de campana (arriba) o paila (abajo) desde la muestra s
 let entros = [];          // muestras donde entras tú a tocar (las E), en orden
 let claves = [];          // [{ s, v }]: desde la muestra s el tema va en clave v ('2-3' o '3-2')  // dónde empezó el corte que estás marcando
@@ -3113,7 +3152,7 @@ function pintarMapa() {
   v.left = (vista.i / L * 100) + '%';
   v.width = Math.max(1, (vista.f - vista.i) / L * 100) + '%';
   $('mapaPos').style.left = (pos / L * 100) + '%';
-  const clave = [L, cortes.map((c) => c.a + '-' + c.b), ritmos.map((c) => c.a + '-' + c.b), entros, claves.map((c) => c.s), golpes.map((g) => g.v + g.s)].join('|');
+  const clave = [L, cortes.map((c) => c.a + '-' + c.b), ritmos.map((c) => c.a + '-' + c.b), entros, claves.map((c) => c.s), golpes.map((g) => g.v + g.s), tiposSenal.map((x) => x.id + x.color)].join('|');
   if (clave !== mapaClave) {
     mapaClave = clave;
     mapa.querySelectorAll('.mapa-marca').forEach((n) => n.remove());
@@ -3123,11 +3162,15 @@ function pintarMapa() {
       d.style.left = (a / L * 100) + '%';
       if (b != null) d.style.width = Math.max(0.3, (b - a) / L * 100) + '%';
       mapa.insertBefore(d, $('mapaVentana'));
+      return d;
     };
     for (const c of ritmos) poner('ritmo', c.a, c.b);
     for (const c of cortes) poner('corte', c.a, c.b);
     for (const c of claves) if (c.s > 0) poner('clave', c.s);
-    for (const g of golpes) poner(g.v, g.s);
+    for (const g of golpes) {
+      if (esArribaAbajo(g.v)) poner(g.v, g.s);
+      else poner('campana', g.s).style.background = colorGolpe(g.v);
+    }
     for (const e of entros) poner('entro', e);
   }
 }
@@ -3955,13 +3998,15 @@ $('velMini').addEventListener('input', (e) => ponerTempo(e.target.value / 100));
 $('velMenos').addEventListener('click', () => ponerTempo(tempo - 0.01));
 $('velMas').addEventListener('click', () => ponerTempo(tempo + 0.01));
 $('velMiniValor').addEventListener('click', () => ponerTempo(1));
-// Tocar el BPM: se vuelve un campo para escribir el BPM al que quieres practicar
+// Tocar el BPM: se vuelve un campo para escribir el BPM de la canción al 100 %
+// (el de la cuenta / metrónomo). No cambia la velocidad.
 $('velMiniBpm').addEventListener('click', () => {
-  if (!bpm) { aviso(t('sinBpm')); return; }
+  if (!cancion) return;
   const campo = $('velMiniBpmIn');
-  campo.value = Math.round(bpm * tempo * 10) / 10;
+  campo.value = bpm ? Math.round(bpm * 10) / 10 : '';
   $('velMiniBpm').hidden = true;
   campo.hidden = false;
+  $('velMiniBpmEt').hidden = false;
   campo.focus();
   campo.select();
 });
@@ -3970,8 +4015,17 @@ function cerrarBpmMini(aplicar) {
   if (campo.hidden) return;
   const meta = parseFloat(String(campo.value).replace(',', '.'));
   campo.hidden = true;
+  $('velMiniBpmEt').hidden = true;
   $('velMiniBpm').hidden = false;
-  if (aplicar && bpm && isFinite(meta) && meta > 0) ponerTempo(meta / bpm, true);
+  if (!aplicar || !isFinite(meta) || meta < 30 || meta > 400) return;
+  const nuevo = Math.round(meta * 10) / 10;
+  if (nuevo === bpm) return;
+  bpm = nuevo;
+  actualizarTodo();
+  if (entrada.auto) autoEntrada(true);
+  guardarCancion();
+  enviarLoop();
+  aviso(t('bpm100').replace('{n}', nuevo));
 }
 $('velMiniBpmIn').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); cerrarBpmMini(true); }
@@ -4657,20 +4711,99 @@ function pintarEntrosLista() {
     ul.appendChild(li);
   });
 }
-function pintarGolpesLista() {
+/* ---- Creador de señales: tú eliges el nombre y el color ---- */
+const MUESTRAS = ['#2bb3a3', '#e2574c', '#f08a24', '#f2c230', '#7cc142', '#2fa8e0', '#3d5bd9', '#8e44d6', '#e84393', '#a9784a', '#7f8c8d', '#ffffff'];
+function guardarTipos() { guardarPref('senales', tiposSenal); }
+function pintarSenalBotones() {
+  const caja = $('senalBotones');
+  caja.innerHTML = '';
+  tiposSenal.forEach((x) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.senal = x.id; b.textContent = x.nombre;
+    b.style.setProperty('--c', x.color); b.style.setProperty('--t', letraSobre(x.color));
+    b.title = t('tipSenal').replace('{n}', x.nombre);
+    b.onclick = () => ponerGolpe(x.id);
+    caja.appendChild(b);
+  });
+  const mas = document.createElement('button');
+  mas.type = 'button'; mas.className = 'chip senal-mas'; mas.textContent = '+';
+  mas.setAttribute('aria-label', t('creadorT')); mas.title = t('tipSenalMas');
+  mas.onclick = () => {
+    const tab = document.querySelector('.tab[data-vista="marcas"]');
+    if (tab) tab.click();
+    $('creadorSenales').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => $('senalNombre').focus(), 350);
+  };
+  caja.appendChild(mas);
+  senalVista = '';
+}
+function pintarMuestras() {
+  const caja = $('senalMuestras');
+  caja.innerHTML = '';
+  MUESTRAS.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c);
+    b.setAttribute('aria-pressed', $('senalColor').value.toLowerCase() === c ? 'true' : 'false');
+    b.onclick = () => { $('senalColor').value = c; pintarMuestras(); };
+    caja.appendChild(b);
+  });
+}
+function pintarTipos() {
+  const ul = $('listaTipos');
+  ul.innerHTML = '';
+  tiposSenal.forEach((x) => {
+    const li = document.createElement('li'); li.className = 'tipo-li';
+    li.style.setProperty('--c', x.color);
+    const c = document.createElement('input'); c.type = 'color'; c.value = x.color; c.setAttribute('aria-label', t('senalColorT') + ' ' + x.nombre);
+    c.addEventListener('input', () => { x.color = c.value; li.style.setProperty('--c', x.color); guardarTipos(); pintarSenalBotones(); pintarGolpesLista(true); });
+    const n = document.createElement('input'); n.type = 'text'; n.maxLength = 24; n.value = x.nombre; n.setAttribute('aria-label', t('senalPh'));
+    n.addEventListener('change', () => { const v = n.value.trim(); if (v) { x.nombre = v; guardarTipos(); pintarSenalBotones(); pintarGolpesLista(true); } else n.value = x.nombre; });
+    n.addEventListener('keydown', (e) => { if (e.key === 'Enter') n.blur(); });
+    const cuantas = golpes.filter((g) => g.v === x.id).length;
+    const k = document.createElement('span'); k.className = 's-tiempo'; k.textContent = cuantas ? '× ' + cuantas : '';
+    const borrar = chipMarca('✕', () => {
+      if (!confirm(t('borrarSenal').replace('{n}', x.nombre))) return;
+      tiposSenal = tiposSenal.filter((y) => y !== x);
+      golpes = golpes.filter((g) => g.v !== x.id);
+      guardarTipos(); guardarCancion(); pintarSenalBotones(); pintarTipos(); pintarGolpesLista();
+    }, t('borrar') + ' ' + x.nombre);
+    li.append(c, n, k, borrar);
+    ul.appendChild(li);
+  });
+}
+function crearSenal() {
+  const nombre = $('senalNombre').value.trim();
+  if (!nombre) { $('senalNombre').focus(); aviso(t('senalSinNombre')); return; }
+  tiposSenal.push({ id: 's' + Date.now().toString(36), nombre, color: $('senalColor').value });
+  guardarTipos();
+  $('senalNombre').value = '';
+  // el próximo color, distinto
+  const usados = tiposSenal.map((x) => x.color.toLowerCase());
+  $('senalColor').value = MUESTRAS.find((c) => !usados.includes(c)) || MUESTRAS[0];
+  pintarMuestras(); pintarSenalBotones(); pintarTipos();
+  aviso(t('senalCreada').replace('{n}', nombre));
+}
+$('senalCrear').addEventListener('click', crearSenal);
+$('senalNombre').addEventListener('keydown', (e) => { if (e.key === 'Enter') crearSenal(); e.stopPropagation(); });
+$('senalColor').addEventListener('input', pintarMuestras);
+tiposSenal = leerPref('senales', []);
+if (!Array.isArray(tiposSenal)) tiposSenal = [];
+
+function pintarGolpesLista(sinTipos) {
+  if (!sinTipos) pintarTipos();
   const ul = $('listaGolpes');
   ul.innerHTML = '';
   if (!cancion || !golpes.length) { vacioLista(ul, t('sinGolpes')); return; }
   const otro = (v) => (v === 'campana' ? 'paila' : 'campana');
-  const nombreDe = (v) => (v === 'campana' ? '▲ ' + t('campana') : '▼ ' + t('paila'));
+  const nombreDe = nombreGolpe;
   const listo = () => { golpes.sort((a, b) => a.s - b.s); guardarCancion(); golpeVista = ''; pintarGolpesLista(); };
   golpes.forEach((g, i) => {
-    const li = document.createElement('li'); li.className = 'marca-card ' + g.v;
+    const li = document.createElement('li'); li.className = 'marca-card';
+    li.style.setProperty('--c', colorGolpe(g.v));
     const n = document.createElement('span'); n.className = 's-nombre'; n.textContent = nombreDe(g.v);
     const cab = cabezaMarca(n, g.s, null, () => irAntes(g.s));
-    cab.append(
-      chipMarca('→ ' + t(otro(g.v)), () => { g.v = otro(g.v); listo(); }),
-      chipMarca('✕', () => { golpes.splice(i, 1); listo(); aviso(t('golpeQuitado')); }, t('borrar') + ' ' + n.textContent));
+    if (esArribaAbajo(g.v)) cab.append(chipMarca('→ ' + t(otro(g.v)), () => { g.v = otro(g.v); listo(); }));
+    cab.append(chipMarca('✕', () => { golpes.splice(i, 1); listo(); aviso(t('golpeQuitado')); }, t('borrar') + ' ' + n.textContent));
     li.append(cab, filaPunto(t('mcDesde'), g.s, (m) => { g.s = Math.max(0, Math.min(cancion.len - 1, m)); listo(); }));
     ul.appendChild(li);
   });
@@ -4843,7 +4976,10 @@ function armarEstructura() {
   });
   cortes.forEach((c, i) => marcas.push({ tipo: 'corte', nombre: t('corteN').replace('{n}', i + 1), inicio: seg(c.a), fin: seg(c.b), compas: compasDe(c.a), compases: compasesDe(c.a, c.b) }));
   claves.forEach((c) => marcas.push({ tipo: 'clave', nombre: c.v, inicio: seg(c.s), compas: compasDe(c.s) }));
-  golpes.forEach((g) => marcas.push({ tipo: g.v, nombre: g.v === 'campana' ? 'Campana' : 'Paila', inicio: seg(g.s), compas: compasDe(g.s) }));
+  golpes.forEach((g) => {
+    if (esArribaAbajo(g.v)) marcas.push({ tipo: g.v, nombre: g.v === 'campana' ? 'Campana' : 'Paila', inicio: seg(g.s), compas: compasDe(g.s) });
+    else if (tipoSenal(g.v)) marcas.push({ tipo: 'senal', nombre: tipoSenal(g.v).nombre, color: tipoSenal(g.v).color, inicio: seg(g.s), compas: compasDe(g.s) });
+  });
   entros.forEach((e, i) => marcas.push({ tipo: 'entro', nombre: t('eEntro') + (entros.length > 1 ? ' ' + (i + 1) : ''), inicio: seg(e), compas: compasDe(e) }));
   marcas.sort((p, q) => p.inicio - q.inicio || (p.tipo === 'parte' ? -1 : 0));
   return {
@@ -4869,6 +5005,7 @@ function estructuraEnTexto(e) {
     if (m.tipo === 'clave') nombre = t('eClave') + ' ' + m.nombre;
     if (m.tipo === 'campana') nombre = '▲ ' + t('campana');
     if (m.tipo === 'paila') nombre = '▼ ' + t('paila');
+    if (m.tipo === 'senal') nombre = '● ' + m.nombre;
     if (m.tipo === 'corte') nombre = nombre.toUpperCase();
     let l = textoCompas(m.compas).padEnd(ancho) + '  ' + fmt(m.inicio, false).padStart(5) + '  ' + nombre;
     if (m.compases) l += '  (' + textoCompases(m.compases) + ')';
@@ -5225,20 +5362,42 @@ function quitarCambioClave() {
   aviso(t('claveQuitada'));
 }
 /* ---- Campana (arriba) y paila (abajo): una señal donde cambia, sin llenar nada ---- */
+const esArribaAbajo = (v) => v === 'campana' || v === 'paila';
+const tipoSenal = (v) => tiposSenal.find((x) => x.id === v);
+function nombreGolpe(v) {
+  if (v === 'campana') return '▲ ' + t('campana');
+  if (v === 'paila') return '▼ ' + t('paila');
+  const x = tipoSenal(v);
+  return '● ' + (x ? x.nombre : '?');
+}
+function colorGolpe(v) {
+  if (v === 'campana') return col.campana;
+  if (v === 'paila') return col.paila;
+  const x = tipoSenal(v);
+  return x ? x.color : col.dim;
+}
+// Letra blanca o negra según qué tan claro sea el color
+function letraSobre(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+  if (!m) return '#fff';
+  const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 170 ? '#111' : '#fff';
+}
 function golpeEn(muestra) {
   let i = -1;
-  golpes.forEach((g, j) => { if (g.s <= muestra + cancion.sr * 0.05) i = j; });
+  golpes.forEach((g, j) => { if (esArribaAbajo(g.v) && g.s <= muestra + cancion.sr * 0.05) i = j; });
   return i;
 }
 function ponerGolpe(v) {
   if (!cancion) return;
-  const cerca = golpes.findIndex((g) => Math.abs(g.s - pos) < cancion.sr * 0.5);
+  const mismoGrupo = (g) => (esArribaAbajo(v) ? esArribaAbajo(g.v) : g.v === v);
+  const cerca = golpes.findIndex((g) => mismoGrupo(g) && Math.abs(g.s - pos) < cancion.sr * 0.5);
   if (cerca >= 0) golpes[cerca].v = v; else golpes.push({ s: pos, v });
   golpes.sort((a, b) => a.s - b.s);
   guardarCancion();
   golpeVista = '';
   pintarGolpesLista();
-  aviso(t(v === 'campana' ? 'campanaPuesta' : 'pailaPuesta'));
+  aviso(esArribaAbajo(v) ? t(v === 'campana' ? 'campanaPuesta' : 'pailaPuesta') : t('senalPuesta').replace('{n}', nombreGolpe(v)));
 }
 function quitarGolpe() {
   const i = golpeEn(pos);
@@ -5249,7 +5408,7 @@ function quitarGolpe() {
   pintarGolpesLista();
   aviso(t('golpeQuitado'));
 }
-let golpeVista = '';
+let golpeVista = '', senalVista = '';
 function pintarGolpes(W, H, dpr) {
   const i = golpeEn(pos), v = i >= 0 ? golpes[i].v : null;
   const firma = v + '|' + i + '|' + golpes.length;
@@ -5258,20 +5417,28 @@ function pintarGolpes(W, H, dpr) {
     document.querySelectorAll('#golpeBotones button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.golpe === v ? 'true' : 'false'));
     $('golpeQuitar').hidden = i < 0;
   }
+  // Tus señales: se prende la última que pasó (por cada una, hasta 2 compases después)
+  const prendidas = tiposSenal.map((x) => golpes.some((g) => g.v === x.id && pos >= g.s && pos - g.s < cancion.sr * unCompas() * 2)).join();
+  if (prendidas !== senalVista) {
+    senalVista = prendidas;
+    const p = prendidas.split(',');
+    document.querySelectorAll('#senalBotones .chip[data-senal]').forEach((b, k) => b.classList.toggle('dentro', p[k] === 'true'));
+  }
   if (!golpes.length) return;
   g2.font = `700 ${11 * dpr}px "Work Sans", sans-serif`;
   g2.textBaseline = 'top';
-  const th = 16 * dpr, y = 54 * dpr;
+  const th = 16 * dpr;
   golpes.forEach((g) => {
     const x = Math.round(aX(g.s));
-    if (x < -90 * dpr || x > W) return;
-    const texto = g.v === 'campana' ? '▲ ' + t('campana') : '▼ ' + t('paila');
-    g2.fillStyle = g.v === 'campana' ? col.campana : col.paila;
+    if (x < -120 * dpr || x > W) return;
+    const y = (esArribaAbajo(g.v) ? 54 : 72) * dpr;
+    const texto = nombreGolpe(g.v), color = colorGolpe(g.v);
+    g2.fillStyle = color;
     g2.fillRect(x - dpr, 0, 2 * dpr, H);
     const tw = g2.measureText(texto).width + 8 * dpr;
     const lx = Math.max(0, Math.min(W - tw, x));
     g2.fillRect(lx, y, tw, th);
-    g2.fillStyle = '#fff';
+    g2.fillStyle = letraSobre(color);
     g2.fillText(texto, lx + 4 * dpr, y + 2.5 * dpr);
   });
 }
@@ -5415,6 +5582,9 @@ $('zoomMenos').addEventListener('click', () => cambiarZoom(-1));
   const tab = document.querySelector('.tab[data-vista="' + pestana + '"]');
   if (tab) tab.click();
 
+  pintarMuestras();
+  pintarSenalBotones();
+  pintarTipos();
   iniciarPartitura();
   iniciarRepertorio();
 
