@@ -794,6 +794,20 @@
     .clave-fila .clave-titulo { display: none; }
   }
   @media (min-width: 900px) and (hover: hover) { .ritmo-actual { font-size: 16px; } }
+  /* Fila de botones de arriba: más compacta y siempre baja de línea en vez de montarse
+     (pantalla dividida con el PDF, ventanas angostas) */
+  .clave-fila { flex-wrap: wrap; justify-content: flex-start; gap: 6px; row-gap: 6px; }
+  .clave-fila .entro-grupo { flex: 0 1 auto; flex-wrap: wrap; margin-right: 0; gap: 5px; }
+  .clave-fila .chip, .golpe-botones button { font-size: 12px; padding: 4px 8px; min-height: 0; }
+  .clave-botones button { font-size: 13px; padding: 4px 10px; }
+  #btnRitmo span { max-width: 140px; }
+  .clave-fila .clave-titulo { margin-left: auto; }
+  .senal-botones { gap: 5px; }
+  .senal-botones .chip { max-width: 130px; }
+  @media (max-width: 520px) {
+    .clave-fila .clave-botones { margin-left: auto; }
+    .senal-botones { order: 7; flex-basis: 100%; }
+  }
 
   /* ---- Velocidad pequeña arriba de la onda ---- */
   .panel.vel-mini { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
