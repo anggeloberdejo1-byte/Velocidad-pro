@@ -587,6 +587,11 @@
   .mc-punto { display: flex; align-items: center; gap: 6px; max-width: 560px; }
   .mc-et { font-size: 12px; color: var(--parchment-dim); width: 64px; flex-shrink: 0; }
   .mc-valor { font-family: 'IBM Plex Mono', monospace; font-size: 13px; min-width: 56px; }
+  /* Números que se pueden escribir: rayita punteada abajo; al tocarlos sale una cajita */
+  .escribible { cursor: text; border-bottom: 1px dashed color-mix(in srgb, var(--parchment-dim) 60%, transparent); border-radius: 2px; }
+  .escribible:hover { border-bottom-color: var(--brass); }
+  .escribible[hidden] { display: none !important; }
+  .escribe-in { font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 3px 6px; min-width: 0; max-width: 100%; text-align: center; }
   .mc-punto .chip { flex: 1; padding: 7px 4px; }
   .mc-punto .mc-num { flex: 1.4; text-align: center; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
 
@@ -1902,7 +1907,7 @@ const TEXTOS = {
     errorPartitura: 'No se pudo abrir esa partitura. Usa un PDF o una foto.', pegarNada: 'No hay un PDF ni una imagen copiados. Copia el archivo y pega con Cmd/Ctrl+V.',
     atajoPartitura: 'partitura',
     atajoLoop: 'poner/quitar loop',
-    tipVel100: 'Toca para volver al 100 % · teclas [↑] [↓] suben y bajan 5 %',
+    tipVel100: 'Toca para escribir la velocidad (ej. 85) · teclas [↑] [↓] suben y bajan 5 %', tocaEscribir: 'Toca para escribir el tiempo (ej. 1:51.5)', tocaEscribirNum: 'Toca para escribir el número', escribeValor: 'Escribe el valor',
     masColores: 'Más colores (cualquiera)', cambiarColor: 'Cambiar el color',
     atajosT: 'Atajos de teclado', tipAtajos: 'Ver todos los atajos de teclado · tecla ?', gTocar: 'Tocar y moverse', gLoop: 'Loop y vista', gMarcas: 'Marcas', gSenales: 'Tus señales', gOtros: 'Otros',
     salirGrande: 'salir de pantalla grande', cambiarCancion: 'canción anterior / siguiente', suLetraCorta: 'letra', sinSenalesAtajo: 'Crea señales en Marcas → Creador de señales y aquí sale la letra de cada una.',
@@ -2048,7 +2053,7 @@ const TEXTOS = {
     errorPartitura: 'Couldn’t open that sheet music. Use a PDF or a photo.', pegarNada: 'No PDF or image copied. Copy the file and paste with Cmd/Ctrl+V.',
     atajoPartitura: 'sheet music',
     atajoLoop: 'loop on/off',
-    tipVel100: 'Tap to go back to 100 % · [↑] [↓] keys go up and down 5 %',
+    tipVel100: 'Tap to type the speed (e.g. 85) · [↑] [↓] keys go up and down 5 %', tocaEscribir: 'Tap to type the time (e.g. 1:51.5)', tocaEscribirNum: 'Tap to type the number', escribeValor: 'Type the value',
     masColores: 'More colors (any)', cambiarColor: 'Change color',
     atajosT: 'Keyboard shortcuts', tipAtajos: 'See all keyboard shortcuts · ? key', gTocar: 'Play and move', gLoop: 'Loop and view', gMarcas: 'Marks', gSenales: 'Your cues', gOtros: 'Other',
     salirGrande: 'exit big screen', cambiarCancion: 'previous / next song', suLetraCorta: 'letter', sinSenalesAtajo: 'Make cues in Marks → Cue maker and each one’s letter shows up here.',
@@ -3518,6 +3523,48 @@ function aplicarSonido() {
 const EQ_MAX = 12;
 const etiquetaHz = (hz) => (hz >= 1000 ? hz / 1000 + 'k' : String(hz));
 const fmtDb = (v) => (v > 0 ? '+' : '') + v;
+// «1:51.5», «1.51.5» (teclado del celular sin «:»), «111.5» o «1 51» → segundos
+function leerTiempo(txt) {
+  let x = String(txt).trim().replace(/,/g, '.');
+  if (!x) return null;
+  let partes;
+  if (/[:\s]/.test(x)) partes = x.split(/[:\s]+/);
+  else if ((x.match(/\./g) || []).length >= 2) { const i = x.indexOf('.'); partes = [x.slice(0, i), x.slice(i + 1)]; }
+  else partes = [x];
+  let seg = 0;
+  for (const p of partes) { if (p === '' || isNaN(+p)) return null; seg = seg * 60 + +p; }
+  return seg;
+}
+// Cualquier número con − y + también se puede escribir: tocas el número, escribes y Enter (Esc cancela)
+function escribible(el, { texto, poner, numero = false, ancho = 8 }) {
+  el.classList.add('escribible');
+  if (el.tagName !== 'BUTTON') { el.tabIndex = 0; el.setAttribute('role', 'button'); }
+  if (!el.dataset.tip) el.title = t(numero ? 'tocaEscribirNum' : 'tocaEscribir');
+  const abrir = () => {
+    if (el.hidden || !cancion && !numero) return;
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.className = 'escribe-in'; inp.inputMode = 'decimal';
+    inp.autocomplete = 'off'; inp.spellcheck = false;
+    inp.value = texto(); inp.style.width = (ancho + 2) + 'ch';
+    inp.setAttribute('aria-label', el.getAttribute('aria-label') || t('escribeValor'));
+    el.hidden = true; el.after(inp); inp.focus(); inp.select();
+    let hecho = false;
+    const cerrar = (ok) => {
+      if (hecho) return; hecho = true;
+      const v = numero ? parseFloat(inp.value.replace(',', '.').replace(/[^\d.+-]/g, '')) : leerTiempo(inp.value);
+      inp.remove(); el.hidden = false;
+      if (ok && v != null && isFinite(v)) poner(v);
+    };
+    inp.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); cerrar(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); cerrar(false); el.focus(); }
+    });
+    inp.addEventListener('blur', () => cerrar(true));
+  };
+  el.addEventListener('click', abrir);
+  if (el.tagName !== 'BUTTON') el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+}
 // Filtros "de mentira" solo para dibujar la curva, sin depender del audio.
 var curvaFiltros = crearBandas(new OfflineAudioContext(1, 1, 44100));
 
@@ -4078,7 +4125,15 @@ $('tempoMas').addEventListener('click', () => ponerTempo(tempo + 0.01));
 $('velMini').addEventListener('input', (e) => ponerTempo(e.target.value / 100));
 $('velMenos').addEventListener('click', () => ponerTempo(tempo - 0.01));
 $('velMas').addEventListener('click', () => ponerTempo(tempo + 0.01));
-$('velMiniValor').addEventListener('click', () => ponerTempo(1));
+escribible($('velMiniValor'), { texto: () => String(Math.round(tempo * 100)), poner: (v) => ponerTempo(v / 100), numero: true, ancho: 4 });
+escribible($('tempoValor'), { texto: () => String(Math.round(tempo * 100)), poner: (v) => ponerTempo(v / 100), numero: true, ancho: 4 });
+escribible($('tonoValor'), { texto: () => String(semis), poner: (v) => ponerTono(Math.round(v), cents), numero: true, ancho: 4 });
+escribible($('centsValor'), { texto: () => String(cents), poner: (v) => ponerTono(semis, Math.round(v)), numero: true, ancho: 4 });
+escribible($('afRef'), { texto: () => String(afin.ref), poner: (v) => ponerReferencia(Math.round(v)), numero: true, ancho: 4 });
+// A y B del loop, y dónde entra la canción
+escribible($('tA'), { texto: () => fmt(loop.a / cancion.sr), poner: (seg) => { loop.a = Math.max(0, Math.min(loop.b - 1, Math.round(seg * cancion.sr))); terminarLoop(); } });
+escribible($('tB'), { texto: () => fmt(loop.b / cancion.sr), poner: (seg) => { loop.b = Math.min(cancion.len, Math.max(loop.a + 1, Math.round(seg * cancion.sr))); terminarLoop(); } });
+escribible($('entradaHora'), { texto: () => (entrada.inicio != null ? fmt(entrada.inicio) : ''), poner: (seg) => ponerEntrada({ inicio: seg }) });
 // Tocar el BPM: se vuelve un campo para escribir el BPM de la canción al 100 %
 // (el de la cuenta / metrónomo). No cambia la velocidad.
 $('velMiniBpm').addEventListener('click', () => {
@@ -4753,6 +4808,8 @@ function filaPunto(etiqueta, valor, mover) {
   const f = document.createElement('div'); f.className = 'mc-punto';
   const et = document.createElement('span'); et.className = 'mc-et'; et.textContent = etiqueta;
   const v = document.createElement('span'); v.className = 'mc-valor'; v.textContent = fmt(valor / cancion.sr);
+  v.setAttribute('aria-label', etiqueta);
+  escribible(v, { texto: () => fmt(valor / cancion.sr), poner: (seg) => mover(Math.round(seg * cancion.sr)) });
   const paso = Math.round(cancion.sr * 0.05);
   f.append(et, v,
     chipMarca('−', () => mover(valor - paso), etiqueta + ' −50 ms'),
@@ -4786,6 +4843,8 @@ function tarjetaRango(tipo, nombre, c, lista, repintar, borrar) {
     const et = document.createElement('span'); et.className = 'mc-et'; et.textContent = t('mcDura');
     const num = document.createElement('span'); num.className = 'mc-num'; num.textContent = textoCompases(n);
     const durar = (k) => { if (k < 1) return; c.b = Math.min(cancion.len, c.a + Math.round(k * unCompas() * sr)); listo(); };
+    num.setAttribute('aria-label', t('mcDura'));
+    escribible(num, { texto: () => String(n), poner: (k) => durar(Math.round(k)), numero: true, ancho: 4 });
     f.append(et, chipMarca('−', () => durar(n - 1), t('mcDura') + ' −1'), num, chipMarca('+', () => durar(n + 1), t('mcDura') + ' +1'));
     li.append(f);
   }
