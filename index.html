@@ -850,6 +850,9 @@
   .senal-botones .chip { color: var(--c); border-color: var(--c); font-weight: 700; white-space: nowrap; }
   .senal-botones .chip.dentro { background: var(--c); color: var(--t, #fff); }
   .senal-botones .senal-mas { color: var(--parchment-dim); border-style: dashed; }
+  .senal-botones .chip[data-senal] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .senal-botones .senal-quitar { color: var(--parchment-dim); }
+  .senal-botones .senal-quitar[hidden] { display: none; }
   .creador-fila { display: flex; gap: 8px; align-items: center; }
   .creador-fila input[type="text"] { flex: 1; min-width: 0; }
   .creador-fila input[type="color"], .tipo-li input[type="color"] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--surface-2); border-radius: 8px; background: var(--bg); cursor: pointer; flex: none; }
@@ -1311,7 +1314,7 @@
     <p class="nota" style="margin:0 0 6px" data-i18n="marcasNota">Arregla aquí lo que marcaste. «Aquí» pone el punto donde va sonando; − y + lo mueven 50 ms. Con BPM puedes cambiar cuántos compases dura.</p>
     <div class="bloque" id="creadorSenales">
       <span class="tempo-label" data-i18n="creadorT">Creador de señales</span>
-      <p class="nota" style="margin:6px 0 10px" data-i18n="creadorNota">Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila: tócalas donde empieza.</p>
+      <p class="nota" style="margin:6px 0 10px" data-i18n="creadorNota">Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila. Mantén el botón apretado donde empieza (la primera vez basta un toque); después, tocarlo te lleva a ella.</p>
       <div class="creador-fila">
         <input type="color" id="senalColor" value="#2bb3a3" data-i18n-aria="senalColorT" aria-label="Color">
         <input type="text" id="senalNombre" maxlength="24" data-i18n-ph="senalPh" placeholder="Nombre (ej. Masacote)">
@@ -1846,9 +1849,9 @@ const TEXTOS = {
     tipExportarEstructura: 'Baja un archivo con la estructura y los compases, para pasarlo al transcriptor',
     estructuraCopiada: 'Estructura copiada', estructuraVacia: 'Todavía no has marcado nada', sinCompases: 'Sin BPM no se pueden contar los compases',
     compasAbrev: 'c.', compasesN: '{n} compases', compas1: '1 compás', anacrusa: 'antes del c.1', partesT: 'Partes',
-    creadorT: 'Creador de señales', creadorNota: 'Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila: tócalas donde empieza.',
+    creadorT: 'Creador de señales', creadorNota: 'Crea tus propias señales (ej. Masacote) con el color que quieras. Salen arriba de la onda, al lado de Campana y Paila. Mantén el botón apretado donde empieza (la primera vez basta un toque); después, tocarlo te lleva a ella.',
     senalPh: 'Nombre (ej. Masacote)', senalColorT: 'Color', crear: 'Crear', senalSinNombre: 'Ponle un nombre a la señal', senalCreada: 'Listo: «{n}» ya está arriba de la onda', senalPuesta: '{n} desde aquí',
-    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: 'Toca donde empieza «{n}»', tipSenalMas: 'Crear una señal nueva (nombre y color)',
+    borrarSenal: '¿Borrar la señal «{n}» y todas las veces que la marcaste?', tipSenal: '«{n}»: toca para ir a la primera (otra vez, a la siguiente) · mantén apretado para marcarla aquí', senalQuitar: 'Quitar tu señal más cercana', senalQuitada: '{n} quitada', tipSenalMas: 'Crear una señal nueva (nombre y color)',
     campana: 'Campana', paila: 'Paila', golpesT: 'Señales (campana, paila y las tuyas)', golpeQuitar: 'Quitar esta señal', mcDesde: 'Desde',
     sinGolpes: 'Todavía no hay señales. Toca ▲ Campana (arriba) o ▼ Paila (abajo) donde cambia.',
     campanaPuesta: '▲ Campana desde aquí', pailaPuesta: '▼ Paila desde aquí', golpeQuitado: 'Señal quitada',
@@ -1986,9 +1989,9 @@ const TEXTOS = {
     tipExportarEstructura: 'Download a file with the structure and bars, to pass it to the transcriber',
     estructuraCopiada: 'Structure copied', estructuraVacia: 'You have not marked anything yet', sinCompases: 'Without BPM the bars cannot be counted',
     compasAbrev: 'm.', compasesN: '{n} bars', compas1: '1 bar', anacrusa: 'before m.1', partesT: 'Parts',
-    creadorT: 'Cue maker', creadorNota: 'Make your own cues (e.g. Masacote) in any color. They show up above the waveform next to Bell and Paila: tap them where it starts.',
+    creadorT: 'Cue maker', creadorNota: 'Make your own cues (e.g. Masacote) in any color. They show up above the waveform next to Bell and Paila. Hold the button where it starts (the first time a tap is enough); after that, tapping takes you there.',
     senalPh: 'Name (e.g. Masacote)', senalColorT: 'Color', crear: 'Create', senalSinNombre: 'Give the cue a name', senalCreada: 'Done: “{n}” is above the waveform', senalPuesta: '{n} from here',
-    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: 'Tap where “{n}” starts', tipSenalMas: 'Make a new cue (name and color)',
+    borrarSenal: 'Delete the cue “{n}” and every time you marked it?', tipSenal: '“{n}”: tap to go to the first one (again, the next) · hold to mark it here', senalQuitar: 'Remove your nearest cue', senalQuitada: '{n} removed', tipSenalMas: 'Make a new cue (name and color)',
     campana: 'Bell', paila: 'Paila', golpesT: 'Cues (bell, paila and yours)', golpeQuitar: 'Remove this cue', mcDesde: 'From',
     sinGolpes: 'No cues yet. Tap ▲ Bell (up) or ▼ Paila (down) where it changes.',
     campanaPuesta: '▲ Bell from here', pailaPuesta: '▼ Paila from here', golpeQuitado: 'Cue removed',
@@ -4712,6 +4715,32 @@ function pintarEntrosLista() {
   });
 }
 /* ---- Creador de señales: tú eliges el nombre y el color ---- */
+// Tocar el botón de una señal: a la primera; si ya estás en una, a la siguiente
+function irASenal(id) {
+  const lista = golpes.filter((g) => g.v === id).map((g) => g.s).sort((a, b) => a - b);
+  if (!lista.length) return false;
+  const aqui = lista.findIndex((s) => Math.abs(s - pos) < cancion.sr * 0.15);
+  llevarA(aqui >= 0 ? lista[(aqui + 1) % lista.length] : lista[0]);
+  return true;
+}
+// La ✕ de arriba: quita la señal tuya más cercana a donde vas
+function quitarSenalCerca() {
+  if (!cancion) return;
+  let i = -1;
+  golpes.forEach((g, j) => { if (tipoSenal(g.v) && (i < 0 || Math.abs(g.s - pos) < Math.abs(golpes[i].s - pos))) i = j; });
+  if (i < 0) return;
+  const nombre = nombreGolpe(golpes[i].v);
+  golpes.splice(i, 1);
+  guardarCancion();
+  golpeVista = '';
+  pintarGolpesLista();
+  pintarSenalQuitar();
+  aviso(t('senalQuitada').replace('{n}', nombre));
+}
+function pintarSenalQuitar() {
+  const q = $('senalQuitar');
+  if (q) q.hidden = !golpes.some((g) => tipoSenal(g.v));
+}
 const MUESTRAS = ['#2bb3a3', '#e2574c', '#f08a24', '#f2c230', '#7cc142', '#2fa8e0', '#3d5bd9', '#8e44d6', '#e84393', '#a9784a', '#7f8c8d', '#ffffff'];
 function guardarTipos() { guardarPref('senales', tiposSenal); }
 function pintarSenalBotones() {
@@ -4722,9 +4751,19 @@ function pintarSenalBotones() {
     b.type = 'button'; b.className = 'chip'; b.dataset.senal = x.id; b.textContent = x.nombre;
     b.style.setProperty('--c', x.color); b.style.setProperty('--t', letraSobre(x.color));
     b.title = t('tipSenal').replace('{n}', x.nombre);
-    b.onclick = () => ponerGolpe(x.id);
+    // Como E, R y C: tocar te lleva a la primera (otra vez, a la siguiente); mantener apretado la marca.
+    // Si todavía no hay ninguna, un toque la marca.
+    botonMarca(b, () => irASenal(x.id), () => ponerGolpe(x.id), () => false);
     caja.appendChild(b);
   });
+  if (tiposSenal.length) {
+    const q = document.createElement('button');
+    q.type = 'button'; q.className = 'chip senal-quitar'; q.id = 'senalQuitar'; q.textContent = '✕';
+    q.setAttribute('aria-label', t('senalQuitar')); q.title = t('senalQuitar');
+    q.hidden = !golpes.some((g) => tipoSenal(g.v));
+    q.onclick = quitarSenalCerca;
+    caja.appendChild(q);
+  }
   const mas = document.createElement('button');
   mas.type = 'button'; mas.className = 'chip senal-mas'; mas.textContent = '+';
   mas.setAttribute('aria-label', t('creadorT')); mas.title = t('tipSenalMas');
@@ -4791,6 +4830,7 @@ if (!Array.isArray(tiposSenal)) tiposSenal = [];
 
 function pintarGolpesLista(sinTipos) {
   if (!sinTipos) pintarTipos();
+  pintarSenalQuitar();
   const ul = $('listaGolpes');
   ul.innerHTML = '';
   if (!cancion || !golpes.length) { vacioLista(ul, t('sinGolpes')); return; }
@@ -5397,6 +5437,7 @@ function ponerGolpe(v) {
   guardarCancion();
   golpeVista = '';
   pintarGolpesLista();
+  pintarSenalQuitar();
   aviso(esArribaAbajo(v) ? t(v === 'campana' ? 'campanaPuesta' : 'pailaPuesta') : t('senalPuesta').replace('{n}', nombreGolpe(v)));
 }
 function quitarGolpe() {
